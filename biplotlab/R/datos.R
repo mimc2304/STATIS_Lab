@@ -202,13 +202,19 @@ INFO_EJEMPLOS <- list(
   victimizacion = "Encuesta de victimización del INEC (Ecuador): 117.737 personas y 3 variables. Prueba: HJ-Biplot neutrosófico.",
   frutas = "28 lotes de melocotones y nectarinas: 15 descriptores del fruto (X) y el orden de preferencia de 16 jueces (Y). ¿Lo que se mide del fruto explica lo que se prefiere? Tres ejes con información (60 %, 22 % y 11 %), RV = 0,49 y p = 0,001. Prueba: Co-inercia; pinta solo algunos lotes para seguir sus flechas. Fuente: Kervella (1991), en ade4.",
   meau_sitios = "Arroyo Meaudret, ambiente y efemerópteros, con los 6 sitios como ocasiones y las 4 estaciones como individuos. ¿La relación ambiente-especies se mantiene a lo largo del arroyo? Compromiso de STATICO con tres ejes útiles (47 %, 36 % y 15 %). Fuente: Thioulouse (2011), en ade4.",
-  meau = "Arroyo Meaudret con las 4 estaciones como ocasiones y los 6 sitios como individuos. ¿Cómo se relacionan el ambiente estable y la fauna estable de cada sitio? En CoSTATIS los ejes recogen el 81 % y el 16 %, con RV = 0,82 y co-estructura significativa. Fuente: Thioulouse (2011), en ade4."
+  meau = "Arroyo Meaudret con las 4 estaciones como ocasiones y los 6 sitios como individuos. ¿Cómo se relacionan el ambiente estable y la fauna estable de cada sitio? En CoSTATIS los ejes recogen el 81 % y el 16 %, con RV = 0,82 y co-estructura significativa. Fuente: Thioulouse (2011), en ade4.",
+  prodelec = "Producción de energía eléctrica de 11 comunidades autónomas de España, 2006-2010: hidráulica (H), nuclear + carbón + fuel/gas (NCF), ciclo combinado (Cc) y régimen especial (RE). ¿Cómo cambia cada comunidad respecto a 2010? Prueba: HJ Dinámico con 2010 de referencia (el plano 1-2 recoge el 71,66 %). Fuente: Egido (2015), cap. 3, en dynBiplotGUI."
 )
+
+# Bases de K-tablas que también se ofrecen en Biplot: las de los métodos que están en las
+# dos pestañas (HJ Dinámico)
+EJEMPLOS_EN_LAS_DOS <- "prodelec"
 
 # Opciones del menú de ejemplos según el apartado activo de la cinta
 opciones_ejemplos <- function(seccion = "Biplot") {
   c("Elegir una base de ejemplo..." = "",
-    if (identical(seccion, "K-tablas")) EJEMPLOS_STATIS else EJEMPLOS_BIPLOT)
+    if (identical(seccion, "K-tablas")) EJEMPLOS_STATIS
+    else c(EJEMPLOS_BIPLOT, EJEMPLOS_STATIS[EJEMPLOS_STATIS %in% EJEMPLOS_EN_LAS_DOS]))
 }
 
 #' Detectar columnas de agrupación (nominales)

@@ -18,7 +18,11 @@ REF <- list(
   lavit1994 = "Lavit, C., Escoufier, Y., Sabatier, R. y Traissac, P. (1994). The ACT (STATIS method). <i>Computational Statistics & Data Analysis, 18</i>(1), 97-119. https://doi.org/10.1016/0167-9473(94)90134-1",
   peres2001 = "Peres-Neto, P. R. y Jackson, D. A. (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. <i>Oecologia, 129</i>(2), 169-178. https://doi.org/10.1007/s004420100720",
   smarandache2014 = "Smarandache, F. (2014). <i>Introduction to neutrosophic statistics</i>. Sitech & Education Publishing.",
-  thioulouse2011 = "Thioulouse, J. (2011). Simultaneous analysis of a sequence of paired ecological tables: a comparison of several methods. <i>The Annals of Applied Statistics, 5</i>(4), 2300-2325. https://doi.org/10.1214/10-AOAS372"
+  thioulouse2011 = "Thioulouse, J. (2011). Simultaneous analysis of a sequence of paired ecological tables: a comparison of several methods. <i>The Annals of Applied Statistics, 5</i>(4), 2300-2325. https://doi.org/10.1214/10-AOAS372",
+  egido2015 = "Egido Miguélez, J. F. (2015). <i>Biplot dinámico</i> [Tesis doctoral, Universidad de Salamanca]. Directora: M. P. Galindo-Villardón.",
+  egido2015b = "Egido, J. y Galindo, P. (2015). Dynamic Biplot. Evolution of the economic freedom in the European Union. <i>British Journal of Applied Science & Technology, 11</i>(3), 1-13. https://doi.org/10.9734/BJAST/2015/20289",
+  egido2020 = "Egido, J. (2020). <i>dynBiplotGUI: Full interactive GUI for dynamic biplot in R</i> (versión 1.1.6) [Paquete de R]. CRAN.",
+  galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23."
 )
 
 # Fórmulas comunes del PTA (STATICO y CoSTATIS)
@@ -152,6 +156,47 @@ TEORIA_KTABLAS <- list(
     referencias = list(
       modulo = c(REF$abdi2012, REF$thioulouse2011),
       original = c(REF$doledec1994, REF$thioulouse2004))),
+
+  # ------------------------------------------------------------ HJ Dinámico ----
+  hj_dinamico = list(
+    titulo = "HJ Dinámico",
+    subtitulo = "Biplot dinámico: trayectorias sobre el HJ-Biplot de una ocasión de referencia (Egido, 2015)",
+    resumen = list(
+      para_que = "Seguir la evolución de los mismos individuos y variables a lo largo de varias ocasiones (años, momentos) sobre un mapa fijo: el biplot de una ocasión de referencia.",
+      entrada = "Hoja en formato largo: una columna de individuos, una de ocasión y una por variable; las mismas variables en todas las ocasiones.",
+      no_usar = "Variables distintas en cada ocasión, una sola ocasión o datos faltantes.",
+      lectura = "Puntos y flechas con nombre: la referencia. Estelas punteadas: dónde queda cada individuo, y hacia dónde apunta cada variable, en cada ocasión. De las variables solo se dibujan las ocasiones en que se ajustan al plano."),
+    para_que = c(
+      "El Biplot dinámico (Egido, 2015; Egido y Galindo, 2015) representa una serie de tablas con los mismos individuos y las mismas variables medidas en momentos distintos. Se elige una ocasión de referencia, se calcula su biplot y las demás ocasiones se proyectan sobre él como elementos suplementarios.",
+      "Como el mapa no cambia, las diferencias entre ocasiones se leen como desplazamientos: la estela de un individuo muestra hacia qué variables se mueve y la de una variable muestra cómo cambia su relación con los individuos. La elección de la referencia depende del propósito del estudio; en la aplicación de la tesis es el último año disponible."),
+    entrada = c(
+      "Hoja en formato largo: una fila por individuo y ocasión, con una columna que identifique al individuo y otra a la ocasión.",
+      "Las mismas variables en todas las ocasiones. Los individuos se emparejan por su nombre, no por el orden de las filas.",
+      "El cubo debe estar completo: todos los individuos, con todas las variables, en todas las ocasiones. Si hay datos faltantes, hay que completarlos o eliminarlos antes del análisis, como se hace en la aplicación de la tesis (Egido, 2015, cap. 5)."),
+    no_usar = c(
+      "Una sola ocasión: es un HJ-Biplot.",
+      "Variables que cambian de una ocasión a otra: las ocasiones se proyectan con los marcadores de las variables de la referencia.",
+      "Individuos distintos en cada ocasión sin ninguno en común con la referencia: las flechas de esas ocasiones no se pueden colocar."),
+    calculos = c(
+      "<b>1. Cubo.</b> La hoja larga se ordena como un cubo individuos × variables × ocasiones.",
+      "<b>2. Biplot de referencia.</b> La tabla de la ocasión de referencia \\(X_r\\) se centra con su media y, si se elige, se divide por su desviación típica. Su descomposición en valores singulares \\[ X_r = U D V^{\\top} \\] da los marcadores. En el HJ-Biplot (Galindo-Villardón, 1986), \\(J = UD\\) para los individuos y \\(H = VD\\) para las variables; en GH, \\(G = U\\) y \\(H = VD\\); en JK, \\(J = UD\\) y \\(K = V\\).",
+      "<b>3. Individuos de cada ocasión.</b> Cada ocasión se centra (y estandariza) con la media (y la desviación) de la referencia. Cada individuo \\(x\\) se coloca por mínimos cuadrados sobre los marcadores de las variables: \\[ \\hat{\\beta} = (H^{\\top}H)^{-1}H^{\\top}x. \\]",
+      "<b>4. Variables de cada ocasión.</b> Cada variable \\(y\\) (sus valores en todos los individuos) se coloca sobre los marcadores de los individuos: \\[ \\hat{\\gamma} = (J^{\\top}J)^{-1}J^{\\top}y. \\]",
+      "<b>5. Redimensionamiento.</b> En el HJ-Biplot las dos regresiones devuelven \\(U\\) y \\(V\\); se multiplican por \\(D\\) para que la propia referencia caiga sobre sus marcadores \\(J\\) y \\(H\\) (Egido, 2015, sec. 2.3.4, Tabla 2-1). En GH y JK no hace falta. Las regresiones usan todos los ejes; como son ortogonales, las coordenadas del plano son las mismas que con solo esos dos ejes.",
+      "<b>6. Bondad de ajuste.</b> Para cada variable y ocasión se ajusta la regresión, con intercepto, de la variable sobre las coordenadas de los individuos de la referencia en los dos ejes del plano. El intercepto equivale a centrar la variable con su propia media (Egido, 2015, sec. 2.4). \\(R^2\\) mide la calidad de la flecha y \\[ F = \\frac{R^2/2}{(1-R^2)/(n-3)} \\sim F_{2,\\,n-3} \\] da el p-valor. Con p mayor o igual que el nivel elegido, la posición de la flecha en esa ocasión no es fiable: la app la oculta, como dynBiplotGUI, o la atenúa."),
+    lectura = c(
+      "<b>Referencia</b>: puntos y flechas con nombre. Se lee como un HJ-Biplot: puntos cercanos, individuos parecidos; ángulo pequeño entre flechas, variables relacionadas; un punto hacia donde apunta una flecha tiene valores altos en esa variable.",
+      "<b>Estelas de los individuos</b>: cada punto pequeño es el individuo en una ocasión, con su etiqueta. La estela muestra hacia qué variables se desplaza respecto a la referencia.",
+      "<b>Estelas de las variables</b>: la punta de la flecha en cada ocasión. Si se desplaza, la variable cambió su relación con los individuos.",
+      "<b>Bondad de ajuste</b>: en la pestaña Tablas, el R², la F y el p-valor de cada variable en cada ocasión. Una variable con p alto en todas las ocasiones no está bien representada en el plano: conviene mirar otro plano.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_hj_dinamico.R</code>: las funciones del método, <code>hjdinam_armar_cubo()</code>, <code>hjdinam_referencia()</code>, <code>hjdinam_proyectar_individuos()</code>, <code>hjdinam_proyectar_variables()</code>, <code>hjdinam_bondad_variables()</code>, <code>hjdinam_cubo_a_largo()</code> y <code>hjdinam_grafico()</code>.",
+      "<code>R/mod_hj_dinamico.R</code>: <code>calcular_hj_dinamico()</code> (las reúne en el resultado común), la pantalla, la lectura guiada y la Sintaxis R.",
+      "Validado con los datos de energía eléctrica de la tesis (cap. 3; <code>prodelec</code> de dynBiplotGUI), con 2010 de referencia: inercia 38,27 / 33,39 / 23,83 / 4,50 % y los R² y F de las Tablas 3-11 y 3-12, en <code>tests/testthat/test-hj-dinamico.R</code>. El gráfico coincide con el de dynBiplotGUI."),
+    referencias = list(
+      modulo = c(REF$egido2015, REF$egido2015b, REF$egido2020),
+      original = c(REF$galindo1986))),
 
   # ---------------------------------------------------- DUAL Neutrosófico ----
   statis_dual_neutro = list(
