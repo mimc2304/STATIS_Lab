@@ -24,7 +24,9 @@ REF <- list(
   egido2015 = "Egido Miguélez, J. F. (2015). <i>Biplot dinámico</i> [Tesis doctoral, Universidad de Salamanca]. Directora: M. P. Galindo-Villardón.",
   egido2015b = "Egido, J. y Galindo, P. (2015). Dynamic Biplot. Evolution of the economic freedom in the European Union. <i>British Journal of Applied Science & Technology, 11</i>(3), 1-13. https://doi.org/10.9734/BJAST/2015/20289",
   egido2020 = "Egido, J. (2020). <i>dynBiplotGUI: Full interactive GUI for dynamic biplot in R</i> (versión 1.1.6) [Paquete de R]. CRAN.",
-  galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23."
+  galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23.",
+  martin2002 = "Martín-Rodríguez, J., Galindo-Villardón, M. P. y Vicente-Villardón, J. L. (2002). Comparison and integration of subspaces from a biplot perspective. <i>Journal of Statistical Planning and Inference, 102</i>(2), 411-423. https://doi.org/10.1016/S0378-3758(01)00101-X",
+  krzanowski1979 = "Krzanowski, W. J. (1979). Between-groups comparison of principal components. <i>Journal of the American Statistical Association, 74</i>(367), 703-707."
 )
 
 # Fórmulas comunes del PTA (STATICO y CoSTATIS)
@@ -199,6 +201,47 @@ TEORIA_KTABLAS <- list(
     referencias = list(
       modulo = c(REF$egido2015, REF$egido2015b, REF$egido2020),
       original = c(REF$galindo1986))),
+
+  # ------------------------------------------------------------ Meta-Biplot ----
+  metabiplot = list(
+    titulo = "Meta-Biplot",
+    subtitulo = "Comparación e integración de los subespacios de varios biplots (Martín-Rodríguez, Galindo-Villardón y Vicente-Villardón, 2002)",
+    resumen = list(
+      para_que = "Comparar los biplots de varias ocasiones (años, momentos) y saber si comparten la misma estructura: un subespacio consenso, índices de similitud y de variabilidad, y las trayectorias de individuos y variables sobre ese mapa común.",
+      entrada = "Hoja en formato largo: una columna de individuos, una de ocasión y una por variable; las mismas variables en todas las ocasiones (comparando individuos, también los mismos individuos), sin celdas vacías.",
+      no_usar = "Con una sola ocasión: no hay nada que comparar. Con celdas vacías: un individuo presente en una ocasión debe tener todos sus valores (sí puede faltar entero en alguna ocasión). Cuando interesa saber si todos subieron o bajaron a la vez (por ejemplo, si en todas las comunidades crecieron las renovables): eso no se ve, porque cada ocasión se centra con su propia media; para eso está el HJ Dinámico.",
+      lectura = "Flechas: los elementos comparados en el subespacio consenso. Trayectorias: dónde queda cada individuo (y cada variable) en cada ocasión. Similitud global cercana a 1: todas las ocasiones tienen casi el mismo plano."),
+    para_que = c(
+      "Dos conjuntos de marcadores de aspecto distinto pueden generar el mismo subespacio. Por eso el Meta-Biplot no compara los marcadores sino los <b>subespacios</b> que generan los biplots de cada ocasión, siguiendo a Krzanowski (1979) en componentes principales.",
+      "Busca el subespacio consenso de dimensión \\(k\\) que más se parece a los de todas las ocasiones, mide cuánto se parece cada ocasión a él (similitud) y cuánta información de cada ocasión recoge (variabilidad). Sobre el consenso se siguen los individuos y las variables de una ocasión a otra (sus trayectorias).",
+      "Como cada ocasión se transforma con su propia media, el Meta-Biplot compara estructuras: un cambio de nivel común a todos los individuos no se ve. Para eso está el HJ Dinámico, con una ocasión de referencia."),
+    entrada = c(
+      "Hoja en formato largo: una fila por individuo y ocasión, con una columna que identifique al individuo y otra a la ocasión.",
+      "Comparando variables (el caso del artículo), las mismas variables en todas las ocasiones; los individuos pueden cambiar o faltar en alguna. Si no están todos en todas las ocasiones, no se dibujan trayectorias de individuos, solo sus puntos de cada ocasión. Comparando individuos, los mismos individuos en todas las ocasiones.",
+      "No se aceptan celdas vacías (un individuo presente en una ocasión al que le falta un valor): hay que completarlas o eliminar esas filas."),
+    no_usar = c(
+      "Una sola ocasión: es un biplot.",
+      "Un \\(k\\) igual al número de variables comparando variables: todos los subespacios son el espacio completo y la similitud vale 1 siempre.",
+      "Cuando la pregunta es hacia dónde se mueve todo el conjunto (cambio de nivel): cada ocasión se centra con su propia media."),
+    calculos = c(
+      "<b>1. Plano de cada ocasión.</b> Cada tabla \\(X_t\\) se centra (y, si se elige, se escala) con su propia media y desviación, y se descompone: \\(X_t = U_t D_t V_t^{\\top}\\). Se guardan los \\(k\\) primeros ejes.",
+      "<b>2. Subespacio consenso.</b> Comparando variables con JK, \\(G = \\sum_t V_t V_t^{\\top}\\); con GH, los marcadores de las variables llevan \\(D\\) y \\(H = \\sum_t V_t D_t^{2} V_t^{\\top}\\) (Teorema 3). Comparando individuos es igual con \\(U_t\\): sin \\(D\\) con GH y con \\(D\\) con JK. Los ejes comunes \\(b_1, \\dots, b_k\\) son los \\(k\\) primeros vectores propios.",
+      "<b>3. Similitud (índices i-vi).</b> Cada eje común se proyecta sobre el plano de cada ocasión, sin su \\(D\\) (Tabla 1: \\(c = V_2 V_2^{\\top} e\\)): \\[ c_{tj} = \\cos^{2}\\theta_{tj} = b_j^{\\top} V_t V_t^{\\top} b_j \\] Estos valores forman la matriz \\(C\\). Ángulo (i): \\(\\theta_{tj}\\); similitud de cada eje (iv): promedio de su columna; similitud global (iii): promedio de \\(C\\), que con JK es \\(\\sum_{j\\le k}\\lambda_j/(g\\,k)\\).",
+      "<b>4. Variabilidad (índices vii-ix).</b> Proporción de la variabilidad de cada ocasión que recoge cada eje común: \\(b_j^{\\top} X_t^{\\top} X_t b_j / \\mathrm{traza}(X_t^{\\top} X_t)\\); la suma sobre los ejes da la del plano común, que se compara con la del plano propio de la ocasión.",
+      "<b>5. Contribuciones (índice x).</b> Con las tablas de todas las ocasiones apiladas, \\(X^{*} = X B\\); la contribución del eje a cada variable es el cuadrado de su correlación con él (por mil)."),
+    lectura = c(
+      "<b>Flechas</b>: los elementos comparados en el subespacio consenso (variables, comparando variables). Ángulo pequeño entre ellas: se comportan parecido en el conjunto de ocasiones.",
+      "<b>Trayectorias de los individuos</b>: un punto por ocasión unido en orden. Una trayectoria corta indica un individuo estable; una que va y vuelve, un comportamiento que alterna.",
+      "<b>Trayectorias de las variables</b>: la parte de cada ocasión en la flecha del consenso.",
+      "<b>Tablas</b>: matriz \\(C\\) y ángulos (qué ocasión se aparta del consenso y en qué eje), similitud global, variabilidad de cada ocasión en el plano común frente al propio, y contribuciones.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_metabiplot.R</code>: las funciones del método, <code>metabi_armar_cubo()</code>, <code>metabi_planos()</code>, <code>metabi_consenso()</code>, <code>metabi_similitud()</code>, <code>metabi_variabilidad()</code>, <code>metabi_trayectorias()</code> y <code>metabi_grafico()</code>.",
+      "<code>R/mod_metabiplot.R</code>: <code>calcular_metabiplot()</code> (las reúne en el resultado común), la pantalla, la lectura guiada y la Sintaxis R.",
+      "Validado con MultBiplot (Vicente-Villardón) en los datos de energía eléctrica (<code>prodelec</code>), comparando variables con JK, estandarizando cada año y \\(k = 2\\): valores propios del consenso 4,9948 y 4,7738, similitud global 0,9769 y variabilidad acumulada del plano común 79,1 / 78,1 / 81,1 / 74,2 / 69,2 %."),
+    referencias = list(
+      modulo = c(REF$martin2002),
+      original = c(REF$krzanowski1979))),
 
   # ---------------------------------------------------- DUAL Neutrosófico ----
   statis_dual_neutro = list(

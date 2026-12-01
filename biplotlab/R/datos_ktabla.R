@@ -121,5 +121,5 @@ EJEMPLOS_STATIS <- c(
   "Frutas: descriptores y preferencias, 28 lotes (Co-inercia)" = "frutas",
   "Arroyo Meaudret por sitios: 6 sitios × 4 estaciones (STATICO)" = "meau_sitios",
   "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
-  "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico)" = "prodelec"
+  "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec"
 )
