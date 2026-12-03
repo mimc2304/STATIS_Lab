@@ -81,11 +81,11 @@ test_that("descripciones de STATIS y un método colgado de dos pestañas", {
   expect_equal(lengths(por_subgrupo(k, "K-tablas")), c(2L, 8L, 4L))
   expect_equal(vapply(por_subgrupo(k, "K-tablas"), function(s) s[[1]]$subgrupo, ""),
                c("Dos tablas", "K tablas", "Pares de K tablas"))
-  # HJ Composicional: solo en Biplot, debajo de HJ Dinámico y en desarrollo
+  # HJ Composicional: solo en Biplot, debajo de HJ Dinámico y ya listo
   b <- del_grupo(a, "Biplot")
   ids_b <- vapply(b, `[[`, "", "id")
   expect_equal(utils::tail(ids_b, 2), c("hj_dinamico", "hj_composicional"))
-  expect_false(isTRUE(b[[length(b)]]$listo))
+  expect_true(isTRUE(b[[length(b)]]$listo))
   expect_false("hj_composicional" %in% vapply(k, `[[`, "", "id"))
   expect_true("hj_dinamico" %in% vapply(del_grupo(a, "Biplot"), `[[`, "", "id"))
   expect_true("hj_dinamico" %in% vapply(del_grupo(a, "K-tablas"), `[[`, "", "id"))
