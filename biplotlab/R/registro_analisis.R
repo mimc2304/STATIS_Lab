@@ -38,8 +38,7 @@ registro_analisis <- function() {
     analisis_statis_dual(),
     analisis_statis_neutro(),
     analisis_statis_dual_neutro(),
-    proximamente("statis_canonico", "STATIS Canónico", "table-cells",
-                 "STATIS canónico", "K-tablas", subgrupo = "K tablas"),    # Marlon
+    analisis_statis_canonico(),                                            # Marlon
     proximamente("statis_dual_canonico", "DUAL Canónico", "table-columns",
                  "STATIS DUAL canónico", "K-tablas", subgrupo = "K tablas"),
     analisis_metabiplot(),                                                 # Jhanelly

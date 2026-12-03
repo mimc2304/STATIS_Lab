@@ -18,6 +18,9 @@
 #' - `"prodelec"`: producción de energía eléctrica de 11 comunidades autónomas
 #'   de España, 2006-2010, en 4 fuentes (`prodelec` de dynBiplotGUI; Egido,
 #'   2015, cap. 3). HJ Dinámico.
+#' - `"cacao"`: cacao de pequeños productores en Ecuador, 2023: 19 provincias en
+#'   3 regiones (RFD y Rabo Foundation, 2024, con datos de INEC-ESPAC). Aportada
+#'   por Marlon. STATIS Canónico con bloques de variables.
 #' @param nombre nombre de la base.
 #' @return data.frame en formato largo (una fila por individuo y ocasión).
 #' @export
@@ -65,6 +68,13 @@ ejemplo_statis <- function(nombre = BASES_KTABLA) {
       datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
       rownames(datos) <- paste(datos$var, datos$year, sep = "_")
       datos
+    },
+    cacao = {
+      ruta <- system.file("extdata", "cacao_ecuador_2023.csv", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "cacao_ecuador_2023.csv")
+      datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
+      rownames(datos) <- datos$Provincia
+      datos
     }
   )
 }
@@ -108,18 +118,29 @@ BLOQUES_EJEMPLO <- list(
   prodelec = list(
     x = c("H", "NCF", "Cc", "RE"), y = character(),
     ocasion = "year", individuo = "var", nombre_x = "Energía", nombre_y = "Y",
-    preparacion_x = "estandarizar", preparacion_y = "estandarizar", nominales = c("var", "year"))
+    preparacion_x = "estandarizar", preparacion_y = "estandarizar", nominales = c("var", "year")),
+  # STATIS Canónico (Marlon): las regiones son los grupos y los tres bloques de
+  # indicadores son las tablas. Las cantidades van en logaritmo, como en su práctica
+  cacao = list(
+    x = c("ln_UPA", "ln_Superficie_plantada", "ln_Superficie_cosechada", "Fraccion_cosechada",
+          "ln_Produccion", "Rendimiento_t_ha"), y = character(),
+    individuo = "Provincia", grupo = "Region", nombre_x = "Indicadores", nombre_y = "Y",
+    bloques = list(Tamano = c("ln_UPA", "ln_Superficie_plantada"),
+                   Aprovechamiento = c("ln_Superficie_cosechada", "Fraccion_cosechada"),
+                   Resultados = c("ln_Produccion", "Rendimiento_t_ha")),
+    preparacion_x = "parcial", preparacion_y = "parcial", nominales = c("Provincia", "Region"))
 )
 
 # Todas las bases que lee ejemplo_statis(). Doubs y Banco Mundial siguen disponibles
 # para las pruebas y la Sintaxis R, pero no se ofrecen en el menú: en Doubs el eje 1
 # absorbe el 88 % y en Banco Mundial hay solo 7 países y el test no es significativo
-BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec")
+BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao")
 
 # Bases de ejemplo que ofrece el panel Datos (etiqueta = nombre en ejemplo_statis())
 EJEMPLOS_STATIS <- c(
   "Frutas: descriptores y preferencias, 28 lotes (Co-inercia)" = "frutas",
   "Arroyo Meaudret por sitios: 6 sitios × 4 estaciones (STATICO)" = "meau_sitios",
   "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
-  "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec"
+  "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec",
+  "Cacao en Ecuador 2023: 19 provincias en 3 regiones (STATIS Canónico)" = "cacao"
 )

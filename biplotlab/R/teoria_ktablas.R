@@ -26,7 +26,10 @@ REF <- list(
   egido2020 = "Egido, J. (2020). <i>dynBiplotGUI: Full interactive GUI for dynamic biplot in R</i> (versión 1.1.6) [Paquete de R]. CRAN.",
   galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23.",
   martin2002 = "Martín-Rodríguez, J., Galindo-Villardón, M. P. y Vicente-Villardón, J. L. (2002). Comparison and integration of subspaces from a biplot perspective. <i>Journal of Statistical Planning and Inference, 102</i>(2), 411-423. https://doi.org/10.1016/S0378-3758(01)00101-X",
-  krzanowski1979 = "Krzanowski, W. J. (1979). Between-groups comparison of principal components. <i>Journal of the American Statistical Association, 74</i>(367), 703-707."
+  krzanowski1979 = "Krzanowski, W. J. (1979). Between-groups comparison of principal components. <i>Journal of the American Statistical Association, 74</i>(367), 703-707.",
+  vallejo2007 = "Vallejo-Arboleda, A., Vicente-Villardón, J. L. y Galindo-Villardón, M. P. (2007). Canonical STATIS: biplot analysis of multi-table group structured data based on STATIS-ACT methodology. <i>Computational Statistics & Data Analysis, 51</i>(9), 4193-4205. https://doi.org/10.1016/j.csda.2006.04.032",
+  gabriel1995 = "Gabriel, K. R. (1995). Biplot display of multivariate categorical data, with comments on multiple correspondence analysis. En W. J. Krzanowski (Ed.), <i>Recent advances in descriptive multivariate analysis</i> (pp. 190-226). Oxford University Press.",
+  rfd2024 = "Red de Instituciones Financieras de Desarrollo (RFD) y Rabo Foundation (2024). <i>Estudio sobre crédito rural y crédito agropecuario en el Ecuador, con enfoque en pequeños productores</i> (tabla 13, con datos de INEC-ESPAC 2023)."
 )
 
 # Fórmulas comunes del PTA (STATICO y CoSTATIS)
@@ -242,6 +245,50 @@ TEORIA_KTABLAS <- list(
     referencias = list(
       modulo = c(REF$martin2002),
       original = c(REF$krzanowski1979))),
+
+  # ------------------------------------------------------- STATIS Canónico ----
+  statis_canonico = list(
+    titulo = "STATIS Canónico",
+    subtitulo = "STATIS con la métrica de Mahalanobis entre las medias de grupos definidos a priori (Vallejo-Arboleda, Vicente-Villardón y Galindo-Villardón, 2007)",
+    resumen = list(
+      para_que = "Saber si las diferencias entre grupos definidos a priori (tratamientos, regiones) se mantienen en varias tablas, ocasiones o bloques de variables, y qué variables las producen.",
+      entrada = "Una columna de grupos y varias tablas: una por ocasión (formato largo) o bloques de variables de una sola hoja. Los mismos grupos, con el mismo tamaño, en todas las tablas.",
+      no_usar = "Sin grupos a priori (usa STATIS). Con tablas en las que no hay más individuos que grupos + variables: la covarianza dentro de los grupos no se puede invertir.",
+      lectura = "Flechas: medias de compromiso de los grupos. Puntos unidos: cada variable en cada tabla. La proyección de una variable sobre la flecha de un grupo aproxima el efecto del grupo en esa variable."),
+    para_que = c(
+      "Con individuos clasificados en grupos y medidos en varias ocasiones, un MANOVA o un análisis canónico por ocasión no muestra la evolución en el tiempo, y STATIS sobre los datos brutos confunde la variabilidad entre grupos con la de dentro de los grupos.",
+      "El STATIS Canónico aplica las tres etapas de STATIS (interestructura, compromiso e intraestructura) a las distancias de <b>Mahalanobis</b> entre las medias de los grupos: busca la dirección de máxima discriminación común a todas las tablas.",
+      "Su aporte es un <b>biplot</b> sobre ese sistema de referencia común: las medias de compromiso de los grupos y la trayectoria de cada variable a lo largo de las tablas, de mejor calidad que las trayectorias clásicas de STATIS."),
+    entrada = c(
+      "Una columna con el grupo de cada individuo (definido antes del análisis) y las tablas de una de estas dos formas:",
+      "<b>Una tabla por ocasión</b>: hoja en formato largo, una fila por individuo y ocasión, con columna de ocasión. Los individuos pueden cambiar entre ocasiones.",
+      "<b>Bloques de variables</b>: una sola hoja, una fila por individuo, y varios bloques de columnas. El método vale con tablas de variables distintas (sección 1 del artículo).",
+      "Los mismos grupos en todas las tablas y con el mismo número de individuos (la métrica \\(D\\) es común). En cada tabla, más individuos que grupos + variables."),
+    no_usar = c(
+      "Sin grupos a priori: usa STATIS o STATIS DUAL.",
+      "Con 2 grupos: solo hay una dirección de discriminación y no se puede dibujar un plano. Con 3 grupos el plano recoge toda la información (\\(G - 1 = 2\\) ejes).",
+      "Con variables redundantes o constantes dentro de los grupos: la covarianza dentro de los grupos no se puede invertir."),
+    calculos = c(
+      "<b>1. Estudio de cada tabla.</b> Con la tabla centrada \\(X_k\\), las medias de los grupos \\(\\bar X_k\\) (\\(G \\times J_k\\)), la métrica \\(D = \\mathrm{diag}(I_1, \\dots, I_G)\\) y la covarianza dentro de los grupos \\[ S_k = \\frac{X_k^{\\top}X_k - \\bar X_k^{\\top} D \\bar X_k}{I - G}, \\] el objeto de la tabla es \\(W_k = \\bar X_k S_k^{-1} \\bar X_k^{\\top}\\): los productos escalares de Mahalanobis entre las medias.",
+      "<b>2. Interestructura.</b> \\(\\langle W_k | W_{k'} \\rangle = \\mathrm{tr}(D W_k D W_{k'})\\). Con los estudios normalizados es el coeficiente RV. Las tablas se representan con \\(E = L\\,\\Gamma^{1/2}\\), de \\(S^W = L \\Gamma L^{\\top}\\).",
+      "<b>3. Compromiso.</b> \\(W_c = \\sum_k \\alpha_k W_k\\), con \\(\\alpha_k = \\frac{1}{\\sqrt{\\gamma_1}} \\left( \\sum_{\\tau} \\sqrt{s_{\\tau\\tau}} \\right) l_{k1}\\). De \\(D^{1/2} W_c D^{1/2} = P \\Delta P^{\\top}\\) salen las medias de compromiso \\(A^c = D^{-1/2} P \\Delta^{1/2}\\) (ec. 3).",
+      "<b>4. Biplot.</b> Los marcadores de las variables de la tabla \\(k\\) son \\(\\tilde B_k = \\bar X_k^{\\top} D^{1/2} P \\Delta^{-1/2}\\), de modo que \\(\\bar X_k = A^c \\tilde B_k^{\\top}\\) (ec. 5). Es un biplot RMP: conserva las distancias de Mahalanobis entre las medias.",
+      "<b>5. Calidades.</b> De cada media de compromiso: su cos² con el plano (tabla 1 del artículo). De cada variable, en cada tabla y en todas: la parte de su suma de cuadrados (con la métrica \\(D\\)) que recoge el plano (tablas 3 y 4).",
+      "<b>6. Trayectorias clásicas de los grupos</b> (ec. 4): \\(W_k D U \\Delta^{-1/2}\\), con \\(U = D^{-1/2} P\\). En la app se multiplican por \\(\\sum \\alpha\\) para que el compromiso sea su baricentro con pesos \\(\\alpha / \\sum \\alpha\\), como en el STATIS de la app. El artículo imprime \\(\\Delta^{1/2}\\); el exponente solo cambia la escala de cada eje y no la calidad (cos²)."),
+    lectura = c(
+      "<b>Interestructura</b>: tablas con flechas largas y juntas comparten la misma estructura de diferencias entre grupos; los pesos dicen cuánto aporta cada tabla al compromiso.",
+      "<b>Medias de compromiso</b>: la distancia entre dos grupos aproxima su distancia de Mahalanobis común; grupos cerca del origen apenas se distinguen.",
+      "<b>Biplot</b>: la proyección del punto de una variable en una tabla sobre la flecha de un grupo aproxima el efecto de ese grupo en esa variable. Una trayectoria con los puntos juntos indica que la diferencia entre grupos en esa variable es estable; puntos alejados, que cambia entre tablas.",
+      "Las variables se dibujan multiplicadas por una constante (se indica en el subtítulo) para verlas a la escala de los grupos; la lectura no cambia.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_statis_canonico.R</code>: <code>motor_statis_canonico()</code>, <code>statis_canonico()</code> (formato largo), <code>statis_canonico_bloques()</code> (bloques de variables), las calidades, la lectura guiada y <code>grafico_biplot_canonico()</code>.",
+      "<code>R/mod_statis_canonico.R</code>: la pantalla y la Sintaxis R.",
+      "Base de ejemplo aportada por Marlon: cacao de pequeños productores en 19 provincias de Ecuador (2023), con las regiones como grupos y tres bloques de indicadores (tamaño, aprovechamiento y resultados).",
+      "Comprobado en <code>tests/testthat/test-statis-canonico.R</code>: con tablas idénticas el compromiso es el análisis canónico de poblaciones (los valores propios son proporcionales a los de \\(S^{-1}B\\), como <code>MASS::lda</code>) y las distancias entre las medias de compromiso son proporcionales a las de Mahalanobis; se cumplen \\(\\bar X_k = A^c \\tilde B_k^{\\top}\\) y el baricentro."),
+    referencias = list(
+      modulo = c(REF$vallejo2007),
+      original = c(REF$lavit1994, REF$gabriel1995, REF$rfd2024))),
 
   # ---------------------------------------------------- DUAL Neutrosófico ----
   statis_dual_neutro = list(

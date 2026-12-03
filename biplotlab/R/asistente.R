@@ -232,7 +232,9 @@ asistente_metodos <- function(df, nominales = character(), ocasion = "", individ
     hj_composicional = if (nv >= 2 && completa && all(numericos >= 0)) list("Con condiciones", "Sirve si las variables son partes de un total (composiciones).")
       else list("No sirve", "Necesita valores no negativos y sin faltantes.")
   )
-  reglas$statis_canonico <- reglas$statis
+  reglas$statis_canonico <- if (nv < 2) list("No sirve", "Necesita al menos 2 variables numéricas.")
+    else if (!length(con_grupos)) list("No sirve", "Necesita una columna de grupos definidos a priori, con varios individuos por grupo.")
+    else list("Con condiciones", sprintf("Sirve si %s son grupos a priori y hay varias ocasiones o bloques de variables; cada tabla necesita más individuos que grupos + variables.", paste(utils::head(con_grupos, 2), collapse = " o ")))
   reglas$statis_dual_canonico <- reglas$statis_dual
   reglas$statis_dual_neutro <- if (!p$hay_ocasion) list("No sirve", "Necesita una columna de ocasión.")
     else if (length(p$niveles) < 2) list("No sirve", "Necesita al menos 2 ocasiones.")

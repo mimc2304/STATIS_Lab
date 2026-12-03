@@ -13,7 +13,8 @@ GRAFICOS_BGL <- list(
   statis = c("interestructura", "pesos", "individuos", "circulo", "trayectorias"),
   statis_neutro = c("interestructura", "pesos", "individuos", "circulo", "trayectorias", "indeterminacion"),
   statis_dual = c("interestructura", "pesos", "circulo", "trayectorias"),
-  statis_dual_neutro = c("interestructura", "pesos", "circulo", "trayectorias", "indeterminacion")
+  statis_dual_neutro = c("interestructura", "pesos", "circulo", "trayectorias", "indeterminacion"),
+  statis_canonico = c("interestructura", "pesos", "individuos", "biplot", "trayectorias")
 )
 
 #' Crear un objeto BGL
@@ -184,6 +185,7 @@ BGL_Plot <- function(bgl, tipo = bgl$Graphics$disponibles[1], ejes = c(1, 2), se
          trayectorias = grafico_trayectorias(res, ejes = ejes, ...),
          circulo = grafico_circulo(res, ejes, ...),
          individuos = grafico_individuos(res, ejes, ...),
+         biplot = grafico_biplot_canonico(res, ejes, ...),
          indeterminacion = grafico_indeterminacion(res),
          test = grafico_test(res$test))
 }
