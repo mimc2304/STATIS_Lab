@@ -42,11 +42,9 @@ registro_analisis <- function() {
                  "STATIS canónico", "K-tablas", subgrupo = "K tablas"),    # Marlon
     proximamente("statis_dual_canonico", "DUAL Canónico", "table-columns",
                  "STATIS DUAL canónico", "K-tablas", subgrupo = "K tablas"),
-    proximamente("metabiplot", "Metabiplot", "object-group",
-                 "Metabiplot", "K-tablas", subgrupo = "K tablas"),         # Jhanelly y Mario
+    analisis_metabiplot(),                                                 # Jhanelly
     # Se ve como un Biplot y como un método de tres vías: va en las dos pestañas
-    proximamente("hj_dinamico", "HJ Dinámico", "chart-line",
-                 "HJ-Biplot dinámico", "K-tablas", tambien_en = "Biplot", subgrupo = "K tablas"),
+    analisis_hj_dinamico(),   # Jhanelly
     #proximamente("hj_composicional", "HJ Composicional", "chart-pie",
     #             "HJ-Biplot composicional"),
     analisis_composicional(),

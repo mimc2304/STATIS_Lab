@@ -15,6 +15,9 @@
 #'   ocasión (los sitios) y como individuos (las estaciones).
 #' - `"frutas"`: 28 lotes de melocotones y nectarinas, 15 descriptores y el orden
 #'   de preferencia de 16 jueces (`ade4::fruits`; Kervella, 1991). Co-inercia.
+#' - `"prodelec"`: producción de energía eléctrica de 11 comunidades autónomas
+#'   de España, 2006-2010, en 4 fuentes (`prodelec` de dynBiplotGUI; Egido,
+#'   2015, cap. 3). HJ Dinámico.
 #' @param nombre nombre de la base.
 #' @return data.frame en formato largo (una fila por individuo y ocasión).
 #' @export
@@ -55,6 +58,13 @@ ejemplo_statis <- function(nombre = BASES_KTABLA) {
                           check.names = FALSE)
       rownames(datos) <- paste(datos$Sitio, datos$Estacion, sep = "_")
       datos
+    },
+    prodelec = {
+      ruta <- system.file("extdata", "prodelec.csv", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "prodelec.csv")
+      datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+      rownames(datos) <- paste(datos$var, datos$year, sep = "_")
+      datos
     }
   )
 }
@@ -94,17 +104,22 @@ BLOQUES_EJEMPLO <- list(
           "pubesc", "verrou", "foncee", "comucr", "impres", "coldom", "calibr"),
     y = paste0("Juez", 1:16),
     nombre_x = "Descriptores", nombre_y = "Preferencias",
-    preparacion_x = "estandarizar", preparacion_y = "centrar", nominales = "Tipo")
+    preparacion_x = "estandarizar", preparacion_y = "centrar", nominales = "Tipo"),
+  prodelec = list(
+    x = c("H", "NCF", "Cc", "RE"), y = character(),
+    ocasion = "year", individuo = "var", nombre_x = "Energía", nombre_y = "Y",
+    preparacion_x = "estandarizar", preparacion_y = "estandarizar", nominales = c("var", "year"))
 )
 
 # Todas las bases que lee ejemplo_statis(). Doubs y Banco Mundial siguen disponibles
 # para las pruebas y la Sintaxis R, pero no se ofrecen en el menú: en Doubs el eje 1
 # absorbe el 88 % y en Banco Mundial hay solo 7 países y el test no es significativo
-BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas")
+BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec")
 
 # Bases de ejemplo que ofrece el panel Datos (etiqueta = nombre en ejemplo_statis())
 EJEMPLOS_STATIS <- c(
   "Frutas: descriptores y preferencias, 28 lotes (Co-inercia)" = "frutas",
   "Arroyo Meaudret por sitios: 6 sitios × 4 estaciones (STATICO)" = "meau_sitios",
-  "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau"
+  "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
+  "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec"
 )
