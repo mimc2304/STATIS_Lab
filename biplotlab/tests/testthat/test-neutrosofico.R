@@ -9,7 +9,8 @@ matriz_conocida <- function() {
 
 test_that("puntuación, inercia, calidades y contribuciones (matriz de resultado conocido)", {
   m <- matriz_conocida()
-  expect_identical(puntuar_neutrosofico(m$T, m$I, m$F), m$S)
+  # Puntuación de Galindo-Villardón (2025, ec. 7): (2 + T - I - F) / 3
+  expect_equal(puntuar_neutrosofico(m$T, m$I, m$F), (2 + m$S) / 3)
   r <- hj_neutrosofico(m$T, m$I, m$F)
   expect_lt(r$error_reconstruccion, 1e-12)
   expect_lt(max(abs(r$inercia$Porcentaje - 100 / 3)), 1e-10)
@@ -20,7 +21,7 @@ test_that("puntuación, inercia, calidades y contribuciones (matriz de resultado
   # Cambiar I cambia la puntuación y la inercia
   I2 <- m$I; I2[1, 1] <- 1
   r2 <- hj_neutrosofico(m$T, I2, m$F)
-  expect_equal(puntuar_neutrosofico(m$T, I2, m$F)[1, 1], 0)
+  expect_equal(puntuar_neutrosofico(m$T, I2, m$F)[1, 1], 2 / 3)
   expect_gt(max(abs(r2$inercia$Porcentaje - r$inercia$Porcentaje)), 1)
   expect_equal(unname(r2$indeterminacion_observaciones[1]), 1 / 3)
 })

@@ -411,7 +411,7 @@ TEORIA <- list(
       para_que = "Analizar respuestas con incertidumbre (acuerdo, duda, desacuerdo) sin descartar la indeterminación.",
       entrada = "Para cada individuo y variable, una terna (T, I, F) entre 0 y 1: ya calculada o obtenida recodificando respuestas categóricas.",
       no_usar = "Mediciones continuas sin una regla justificada para pasarlas a T, I y F; faltantes tratados como «no sabe».",
-      lectura = "Como el HJ, sobre la puntuación S = T - I - F. Punto más grande = más indeterminación."),
+      lectura = "Como el HJ, sobre la puntuación S = (2 + T - I - F) / 3. Punto más grande = más indeterminación."),
     para_que = c(
       "La lógica neutrosófica (Smarandache) describe cada respuesta con tres grados independientes: <b>verdad</b> \\(T\\), <b>indeterminación</b> \\(I\\) y <b>falsedad</b> \\(F\\), entre 0 y 1, sin exigir que sumen 1. Así la duda o el \"no sabe\" no se pierden. Como la SVD no está definida para una matriz de ternas, el enfoque pragmático (Galindo-Villardón, 2025) convierte cada terna en un número con una función de puntuación y aplica el HJ-Biplot a esa matriz."),
     entrada = c(
@@ -421,9 +421,9 @@ TEORIA <- list(
     no_usar = c(
       "Mediciones continuas (abundancias, puntajes) sin una regla externa y justificada para asignar T, I y F: para ellas está el HJ-Biplot cuantitativo.",
       "Un dato ausente como si fuera indeterminación: los faltantes se excluyen.",
-      "Concluir sobre la diferencia entre duda y desacuerdo: con \\(S=T-I-F\\) aumentar \\(I\\) o \\(F\\) baja \\(S\\) en la misma cantidad, así que el plano no los distingue (la media de \\(I\\) se informa aparte y se ve en el tamaño de los puntos)."),
+      "Concluir sobre la diferencia entre duda y desacuerdo: con \\(S=(2+T-I-F)/3\\) aumentar \\(I\\) o \\(F\\) baja \\(S\\) en la misma cantidad, así que el plano no los distingue (la media de \\(I\\) se informa aparte y se ve en el tamaño de los puntos)."),
     calculos = c(
-      "<b>1. Puntuación</b> de cada terna: \\[ s_{ij}=t_{ij}-i_{ij}-f_{ij}. \\] Es equivalente, tras centrar, a la puntuación \\((2+t-i-f)/3\\) del artículo: sumar una constante o multiplicar por \\(1/3\\) no cambia los porcentajes de inercia ni las calidades.",
+      "<b>1. Puntuación</b> de cada terna: \\[ s_{ij}=\\frac{2+t_{ij}-i_{ij}-f_{ij}}{3}, \\] la función de puntuación del artículo (Galindo-Villardón, 2025, ec. 7), entre \\(-1/3\\) y \\(1\\): sube con la verdad y baja con la indeterminación y la falsedad.",
       "<b>2. Centrado</b> por columnas, sin estandarizar (las puntuaciones ya están en la misma escala): \\(z_{ij}=s_{ij}-\\bar s_j\\).",
       "<b>3. SVD y marcadores HJ</b>: \\(Z=UDV^{\\top}\\), \\(J=UD\\) (observaciones), \\(H=VD\\) (variables). Se comprueba que \\(UDV^{\\top}\\) reconstruye \\(Z\\).",
       "<b>4. Inercia, calidad y contribución</b> como en el HJ: inercia \\(100\\,d_k^2/\\sum d^2\\); calidad (CRFE) \\(a_{ik}^2/\\sum_k a_{ik}^2\\); contribución (CREF) \\(a_{ik}^2/\\sum_i a_{ik}^2\\). Además, la media de \\(I\\) por observación y por variable."),

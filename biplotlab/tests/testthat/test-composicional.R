@@ -68,6 +68,12 @@ test_that("HJ-Biplot Composicional", {
   variables <- c("black", "white", "blue", "red", "yellow", "other")
   datos <- colores_datos()
   res <- calcular_composicional(datos, variables = variables, tipo = "HJ", dimensiones = 3)
+  # La calidad (cos²) no depende de la partición: se calcula con U D y V D
+  for (p in c("GH", "JK")) {
+    otra <- calcular_composicional(datos, variables = variables, tipo = p, dimensiones = 3)
+    expect_equal(otra$calidad_filas, res$calidad_filas)
+    expect_equal(otra$calidad_columnas, res$calidad_columnas)
+  }
   
   # Estructura del resultado
   expect_s3_class(res, "biplot_composicional")
