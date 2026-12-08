@@ -599,7 +599,7 @@ mod_gge_server <- function(id, datos, compartido = NULL) {
 
     nota <- function(cual) {
       txt <- switch(cual,
-        calidad = "CRFE: calidad de representación (coseno², por mil), calculada con las coordenadas de la partición elegida, como GGEBiplotGUI. La columna «Plano» suma los dos ejes del gráfico.",
+        calidad = "CRFE: calidad de representación (coseno², por mil), calculada con las coordenadas principales (U D para genotipos, V D para ambientes), así que es la misma con cualquier partición. La columna «Plano» suma los dos ejes del gráfico.",
         contrib = "CREF: contribución del elemento a cada eje (por mil). En cada eje suman 1000.",
         coordenadas = "Coordenadas de la partición elegida, sin el ajuste visual del gráfico (signos tal como salen de la SVD).")
       shiny::p(class = "bl-help", txt)

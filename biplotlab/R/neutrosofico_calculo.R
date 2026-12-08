@@ -5,7 +5,7 @@
 # =============================================================================
 
 # Modulo de ejecución
-# Enfoque: puntuacion T-I-F, centrado y SVD ordinaria con coordenadas HJ.
+# Enfoque: puntuacion (2 + T - I - F) / 3 (Galindo-Villardón, 2025, ec. 7), centrado y SVD ordinaria con coordenadas HJ.
 
 puntuar_neutrosofico <- function(T, I, F) {
   
@@ -40,8 +40,8 @@ puntuar_neutrosofico <- function(T, I, F) {
     stop("T, I y F deben tener las mismas etiquetas y orden.")
   }
   
-  # Puntuación para el análisis centrado
-  S <- T - I - F
+  # Puntuación de Galindo-Villardón (2025, ec. 7), entre -1/3 y 1
+  S <- (2 + T - I - F) / 3
   
   return(S)
 }
@@ -130,7 +130,7 @@ hj_neutrosofico <- function(T, I, F) {
     indeterminacion_variables = colMeans(I),
     error_reconstruccion = error,
     convenio = "HJ: J = U D; H = V D",
-    regla_puntuacion = "S = T - I - F"
+    regla_puntuacion = "S = (2 + T - I - F) / 3"
   ))
 }
 

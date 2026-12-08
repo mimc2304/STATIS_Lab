@@ -24,7 +24,7 @@ test_that("Cálculo de transformación CLR (centered log-ratio)", {
   rownames(X_clr_prueba) <- seq_len(22)
   X_clr <- transformar_clr(X)
   # Compara las dos matrices
-  expect_equal(X_clr, X_clr_prueba, tolerance = 1e-4)
+  expect_equal(X_clr, as.matrix(X_clr_prueba), tolerance = 1e-4, ignore_attr = TRUE)
   # Valores de las varianzas clr
   v_arr <- matriz_variacion(X)
   
@@ -59,7 +59,6 @@ test_that("Cálculo de la Matriz de Variación de Aitchison", {
   
   datos <- colores_datos()
   X <- as.matrix(datos[, variables, drop = FALSE])
-  rownames(X_clr_prueba) <- seq_len(22)
   v_arr <- matriz_variacion(X)
   expect_equal(v_arr$array, M, tolerance = 1e-4)
 }
@@ -69,6 +68,12 @@ test_that("HJ-Biplot Composicional", {
   variables <- c("black", "white", "blue", "red", "yellow", "other")
   datos <- colores_datos()
   res <- calcular_composicional(datos, variables = variables, tipo = "HJ", dimensiones = 3)
+  # La calidad (cos²) no depende de la partición: se calcula con U D y V D
+  for (p in c("GH", "JK")) {
+    otra <- calcular_composicional(datos, variables = variables, tipo = p, dimensiones = 3)
+    expect_equal(otra$calidad_filas, res$calidad_filas)
+    expect_equal(otra$calidad_columnas, res$calidad_columnas)
+  }
   
   # Estructura del resultado
   expect_s3_class(res, "biplot_composicional")

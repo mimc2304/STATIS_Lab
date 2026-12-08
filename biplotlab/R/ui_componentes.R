@@ -55,9 +55,11 @@ caja_error <- function(mensaje) {
 #' @param df data.frame.
 #' @param decimales decimales para las columnas numéricas.
 #' @param filas filas por página.
+#' @details Si `df` trae el atributo `nota` (un texto), se muestra debajo de la tabla.
 #' @export
 tabla_resultados <- function(df, decimales = 3, filas = 15) {
   idioma <- idioma_actual()
+  nota <- attr(df, "nota")
   df <- traducir_tabla(df, idioma)
   num <- names(df)[vapply(df, is.numeric, logical(1))]
   textos <- if (identical(idioma, "en")) list(search = "Search:", info = "_START_ to _END_ of _TOTAL_",
@@ -70,6 +72,8 @@ tabla_resultados <- function(df, decimales = 3, filas = 15) {
               infoFiltered = "(de _MAX_)")
   dt <- DT::datatable(
     df, rownames = FALSE, class = "compact stripe hover",
+    caption = if (!is.null(nota)) shiny::tags$caption(
+      style = "caption-side: bottom; text-align: left; color: #6b6a65; font-size: 0.9em;", nota),
     extensions = character(),
     options = list(pageLength = filas, scrollX = TRUE, dom = if (nrow(df) > filas) "ftip" else "t",
                    language = textos))

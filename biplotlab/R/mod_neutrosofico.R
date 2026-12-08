@@ -1,6 +1,6 @@
 # =============================================================================
 # HJ-Biplot de puntuaciones neutrosóficas (módulo del compañero).
-# Los cálculos son los suyos (R/neutrosofico_calculo.R): S = T - I - F, centrado
+# Los cálculos son los suyos (R/neutrosofico_calculo.R): S = (2 + T - I - F) / 3, centrado
 # por columnas, SVD y coordenadas HJ (J = U D, H = V D). Aquí se agrega:
 #   - cómo obtener T, I y F desde los datos del panel Datos: recodificando
 #     respuestas categóricas (por ejemplo, las etiquetas de un .sav de SPSS) o
@@ -15,7 +15,7 @@ NULL
 #' @rdname registro_analisis
 analisis_neutrosofico <- function() {
   list(id = "neutro", titulo = "HJ Neutrosófico", grupo = "Biplot", icono = "circle-half-stroke",
-       descripcion = "HJ-Biplot de puntuaciones neutrosóficas S = T - I - F",
+       descripcion = "HJ-Biplot de puntuaciones neutrosóficas S = (2 + T - I - F) / 3",
        listo = TRUE,
        opciones_ui = mod_neutro_opciones_ui, resultados_ui = mod_neutro_resultados_ui,
        server = function(id, datos, compartido) mod_neutro_server(id, datos))
@@ -148,7 +148,7 @@ grafico_neutrosofico <- function(res, ejes = c(1, 2), calidad_min_puntos = 0, ca
   p + ggplot2::coord_equal(xlim = lim$x, ylim = lim$y, expand = FALSE, clip = "off") +
     ggplot2::labs(x = titulo_eje_sello(ejes[1], inercia[ejes[1]]),
                   y = titulo_eje_sello(ejes[2], inercia[ejes[2]]),
-                  subtitle = paste0("HJ-Biplot de puntuaciones neutrosóficas (S = T - I - F)",
+                  subtitle = paste0("HJ-Biplot de puntuaciones neutrosóficas (S = (2 + T - I - F) / 3)",
                                     if (escala_vectores != 1) paste0(" - flechas × ", escala_vectores) else "")) +
     tema_sello()
 }
@@ -158,7 +158,7 @@ mod_neutro_opciones_ui <- function(id) {
   ns <- shiny::NS(id)
   ayuda <- function(...) shiny::p(class = "bl-help", ...)
   shiny::tagList(
-    encabezado_opciones("HJ Neutrosófico", "Puntuación S = T - I - F y HJ-Biplot (Galindo-Villardón, 1986)"),
+    encabezado_opciones("HJ Neutrosófico", "Puntuación S = (2 + T - I - F) / 3 (Galindo-Villardón, 2025) y HJ-Biplot (Galindo-Villardón, 1986)"),
     seccion_opciones(
       "Datos de entrada",
       shiny::radioButtons(ns("formato"), "¿Cómo vienen T, I y F?",
@@ -374,7 +374,7 @@ mod_neutro_server <- function(id, datos) {
       }
       paste(c("# HJ-Biplot neutrosófico", sintaxis_paquete(), "",
               sintaxis_lectura(d$origen), "", entrada, "",
-              "res <- hj_neutrosofico(t$T, t$I, t$F)   # S = T - I - F, centrado, SVD, J = U D, H = V D",
+              "res <- hj_neutrosofico(t$T, t$I, t$F)   # S = (2 + T - I - F) / 3, centrado, SVD, J = U D, H = V D",
               "res$inercia",
               sprintf("calidades_hj(res, ejes = c(%d, %d))", e[1], e[2]),
               sprintf("grafico_neutrosofico(res, ejes = c(%d, %d))", e[1], e[2])), collapse = "\n")

@@ -20,7 +20,16 @@ REF <- list(
   lavit1994 = "Lavit, C., Escoufier, Y., Sabatier, R. y Traissac, P. (1994). The ACT (STATIS method). <i>Computational Statistics & Data Analysis, 18</i>(1), 97-119. https://doi.org/10.1016/0167-9473(94)90134-1",
   peres2001 = "Peres-Neto, P. R. y Jackson, D. A. (2001). How well do multivariate data sets match? The advantages of a Procrustean superimposition approach over the Mantel test. <i>Oecologia, 129</i>(2), 169-178. https://doi.org/10.1007/s004420100720",
   smarandache2014 = "Smarandache, F. (2014). <i>Introduction to neutrosophic statistics</i>. Sitech & Education Publishing.",
-  thioulouse2011 = "Thioulouse, J. (2011). Simultaneous analysis of a sequence of paired ecological tables: a comparison of several methods. <i>The Annals of Applied Statistics, 5</i>(4), 2300-2325. https://doi.org/10.1214/10-AOAS372"
+  thioulouse2011 = "Thioulouse, J. (2011). Simultaneous analysis of a sequence of paired ecological tables: a comparison of several methods. <i>The Annals of Applied Statistics, 5</i>(4), 2300-2325. https://doi.org/10.1214/10-AOAS372",
+  egido2015 = "Egido Miguélez, J. F. (2015). <i>Biplot dinámico</i> [Tesis doctoral, Universidad de Salamanca]. Directora: M. P. Galindo-Villardón.",
+  egido2015b = "Egido, J. y Galindo, P. (2015). Dynamic Biplot. Evolution of the economic freedom in the European Union. <i>British Journal of Applied Science & Technology, 11</i>(3), 1-13. https://doi.org/10.9734/BJAST/2015/20289",
+  egido2020 = "Egido, J. (2020). <i>dynBiplotGUI: Full interactive GUI for dynamic biplot in R</i> (versión 1.1.6) [Paquete de R]. CRAN.",
+  galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23.",
+  martin2002 = "Martín-Rodríguez, J., Galindo-Villardón, M. P. y Vicente-Villardón, J. L. (2002). Comparison and integration of subspaces from a biplot perspective. <i>Journal of Statistical Planning and Inference, 102</i>(2), 411-423. https://doi.org/10.1016/S0378-3758(01)00101-X",
+  krzanowski1979 = "Krzanowski, W. J. (1979). Between-groups comparison of principal components. <i>Journal of the American Statistical Association, 74</i>(367), 703-707.",
+  vallejo2007 = "Vallejo-Arboleda, A., Vicente-Villardón, J. L. y Galindo-Villardón, M. P. (2007). Canonical STATIS: biplot analysis of multi-table group structured data based on STATIS-ACT methodology. <i>Computational Statistics & Data Analysis, 51</i>(9), 4193-4205. https://doi.org/10.1016/j.csda.2006.04.032",
+  gabriel1995 = "Gabriel, K. R. (1995). Biplot display of multivariate categorical data, with comments on multiple correspondence analysis. En W. J. Krzanowski (Ed.), <i>Recent advances in descriptive multivariate analysis</i> (pp. 190-226). Oxford University Press.",
+  rfd2024 = "Red de Instituciones Financieras de Desarrollo (RFD) y Rabo Foundation (2024). <i>Estudio sobre crédito rural y crédito agropecuario en el Ecuador, con enfoque en pequeños productores</i> (tabla 13, con datos de INEC-ESPAC 2023)."
 )
 
 # Fórmulas comunes del PTA (STATICO y CoSTATIS)
@@ -154,6 +163,132 @@ TEORIA_KTABLAS <- list(
     referencias = list(
       modulo = c(REF$abdi2012, REF$thioulouse2011),
       original = c(REF$doledec1994, REF$thioulouse2004))),
+
+  # ------------------------------------------------------------ HJ Dinámico ----
+  hj_dinamico = list(
+    titulo = "HJ Dinámico",
+    subtitulo = "Biplot dinámico: trayectorias sobre el HJ-Biplot de una ocasión de referencia (Egido, 2015)",
+    resumen = list(
+      para_que = "Seguir la evolución de los mismos individuos y variables a lo largo de varias ocasiones (años, momentos) sobre un mapa fijo: el biplot de una ocasión de referencia.",
+      entrada = "Hoja en formato largo: una columna de individuos, una de ocasión y una por variable; las mismas variables en todas las ocasiones.",
+      no_usar = "Variables distintas en cada ocasión, una sola ocasión o datos faltantes.",
+      lectura = "Puntos y flechas con nombre: la referencia. Estelas punteadas: dónde queda cada individuo, y hacia dónde apunta cada variable, en cada ocasión. De las variables solo se dibujan las ocasiones en que se ajustan al plano."),
+    para_que = c(
+      "El Biplot dinámico (Egido, 2015; Egido y Galindo, 2015) representa una serie de tablas con los mismos individuos y las mismas variables medidas en momentos distintos. Se elige una ocasión de referencia, se calcula su biplot y las demás ocasiones se proyectan sobre él como elementos suplementarios.",
+      "Como el mapa no cambia, las diferencias entre ocasiones se leen como desplazamientos: la estela de un individuo muestra hacia qué variables se mueve y la de una variable muestra cómo cambia su relación con los individuos. La elección de la referencia depende del propósito del estudio; en la aplicación de la tesis es el último año disponible."),
+    entrada = c(
+      "Hoja en formato largo: una fila por individuo y ocasión, con una columna que identifique al individuo y otra a la ocasión.",
+      "Las mismas variables en todas las ocasiones. Los individuos se emparejan por su nombre, no por el orden de las filas.",
+      "El cubo debe estar completo: todos los individuos, con todas las variables, en todas las ocasiones. Si hay datos faltantes, hay que completarlos o eliminarlos antes del análisis, como se hace en la aplicación de la tesis (Egido, 2015, cap. 5)."),
+    no_usar = c(
+      "Una sola ocasión: es un HJ-Biplot.",
+      "Variables que cambian de una ocasión a otra: las ocasiones se proyectan con los marcadores de las variables de la referencia.",
+      "Individuos distintos en cada ocasión sin ninguno en común con la referencia: las flechas de esas ocasiones no se pueden colocar."),
+    calculos = c(
+      "<b>1. Cubo.</b> La hoja larga se ordena como un cubo individuos × variables × ocasiones.",
+      "<b>2. Biplot de referencia.</b> La tabla de la ocasión de referencia \\(X_r\\) se centra con su media y, si se elige, se divide por su desviación típica. Su descomposición en valores singulares \\[ X_r = U D V^{\\top} \\] da los marcadores. En el HJ-Biplot (Galindo-Villardón, 1986), \\(J = UD\\) para los individuos y \\(H = VD\\) para las variables; en GH, \\(G = U\\) y \\(H = VD\\); en JK, \\(J = UD\\) y \\(K = V\\).",
+      "<b>3. Individuos de cada ocasión.</b> Cada ocasión se centra (y estandariza) con la media (y la desviación) de la referencia. Cada individuo \\(x\\) se coloca por mínimos cuadrados sobre los marcadores de las variables: \\[ \\hat{\\beta} = (H^{\\top}H)^{-1}H^{\\top}x. \\]",
+      "<b>4. Variables de cada ocasión.</b> Cada variable \\(y\\) (sus valores en todos los individuos) se coloca sobre los marcadores de los individuos: \\[ \\hat{\\gamma} = (J^{\\top}J)^{-1}J^{\\top}y. \\]",
+      "<b>5. Redimensionamiento.</b> En el HJ-Biplot las dos regresiones devuelven \\(U\\) y \\(V\\); se multiplican por \\(D\\) para que la propia referencia caiga sobre sus marcadores \\(J\\) y \\(H\\) (Egido, 2015, sec. 2.3.4, Tabla 2-1). En GH y JK no hace falta. Las regresiones usan todos los ejes; como son ortogonales, las coordenadas del plano son las mismas que con solo esos dos ejes.",
+      "<b>6. Bondad de ajuste.</b> Para cada variable y ocasión se ajusta la regresión, con intercepto, de la variable sobre las coordenadas de los individuos de la referencia en los dos ejes del plano. El intercepto equivale a centrar la variable con su propia media (Egido, 2015, sec. 2.4). \\(R^2\\) mide la calidad de la flecha y \\[ F = \\frac{R^2/2}{(1-R^2)/(n-3)} \\sim F_{2,\\,n-3} \\] da el p-valor. Con p mayor o igual que el nivel elegido, la posición de la flecha en esa ocasión no es fiable: la app la oculta, como dynBiplotGUI, o la atenúa."),
+    lectura = c(
+      "<b>Referencia</b>: puntos y flechas con nombre. Se lee como un HJ-Biplot: puntos cercanos, individuos parecidos; ángulo pequeño entre flechas, variables relacionadas; un punto hacia donde apunta una flecha tiene valores altos en esa variable.",
+      "<b>Estelas de los individuos</b>: cada punto pequeño es el individuo en una ocasión, con su etiqueta. La estela muestra hacia qué variables se desplaza respecto a la referencia.",
+      "<b>Estelas de las variables</b>: la punta de la flecha en cada ocasión. Si se desplaza, la variable cambió su relación con los individuos.",
+      "<b>Bondad de ajuste</b>: en la pestaña Tablas, el R², la F y el p-valor de cada variable en cada ocasión. Una variable con p alto en todas las ocasiones no está bien representada en el plano: conviene mirar otro plano.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_hj_dinamico.R</code>: las funciones del método, <code>hjdinam_armar_cubo()</code>, <code>hjdinam_referencia()</code>, <code>hjdinam_proyectar_individuos()</code>, <code>hjdinam_proyectar_variables()</code>, <code>hjdinam_bondad_variables()</code>, <code>hjdinam_cubo_a_largo()</code> y <code>hjdinam_grafico()</code>.",
+      "<code>R/mod_hj_dinamico.R</code>: <code>calcular_hj_dinamico()</code> (las reúne en el resultado común), la pantalla, la lectura guiada y la Sintaxis R.",
+      "Validado con los datos de energía eléctrica de la tesis (cap. 3; <code>prodelec</code> de dynBiplotGUI), con 2010 de referencia: inercia 38,27 / 33,39 / 23,83 / 4,50 % y los R² y F de las Tablas 3-11 y 3-12, en <code>tests/testthat/test-hj-dinamico.R</code>. El gráfico coincide con el de dynBiplotGUI."),
+    referencias = list(
+      modulo = c(REF$egido2015, REF$egido2015b, REF$egido2020),
+      original = c(REF$galindo1986))),
+
+  # ------------------------------------------------------------ Meta-Biplot ----
+  metabiplot = list(
+    titulo = "Meta-Biplot",
+    subtitulo = "Comparación e integración de los subespacios de varios biplots (Martín-Rodríguez, Galindo-Villardón y Vicente-Villardón, 2002)",
+    resumen = list(
+      para_que = "Comparar los biplots de varias ocasiones (años, momentos) y saber si comparten la misma estructura: un subespacio consenso, índices de similitud y de variabilidad, y las trayectorias de individuos y variables sobre ese mapa común.",
+      entrada = "Hoja en formato largo: una columna de individuos, una de ocasión y una por variable; las mismas variables en todas las ocasiones (comparando individuos, también los mismos individuos), sin celdas vacías.",
+      no_usar = "Con una sola ocasión: no hay nada que comparar. Con celdas vacías: un individuo presente en una ocasión debe tener todos sus valores (sí puede faltar entero en alguna ocasión). Cuando interesa saber si todos subieron o bajaron a la vez (por ejemplo, si en todas las comunidades crecieron las renovables): eso no se ve, porque cada ocasión se centra con su propia media; para eso está el HJ Dinámico.",
+      lectura = "Flechas: los elementos comparados en el subespacio consenso. Trayectorias: dónde queda cada individuo (y cada variable) en cada ocasión. Similitud global cercana a 1: todas las ocasiones tienen casi el mismo plano."),
+    para_que = c(
+      "Dos conjuntos de marcadores de aspecto distinto pueden generar el mismo subespacio. Por eso el Meta-Biplot no compara los marcadores sino los <b>subespacios</b> que generan los biplots de cada ocasión, siguiendo a Krzanowski (1979) en componentes principales.",
+      "Busca el subespacio consenso de dimensión \\(k\\) que más se parece a los de todas las ocasiones, mide cuánto se parece cada ocasión a él (similitud) y cuánta información de cada ocasión recoge (variabilidad). Sobre el consenso se siguen los individuos y las variables de una ocasión a otra (sus trayectorias).",
+      "Como cada ocasión se transforma con su propia media, el Meta-Biplot compara estructuras: un cambio de nivel común a todos los individuos no se ve. Para eso está el HJ Dinámico, con una ocasión de referencia."),
+    entrada = c(
+      "Hoja en formato largo: una fila por individuo y ocasión, con una columna que identifique al individuo y otra a la ocasión.",
+      "Comparando variables (el caso del artículo), las mismas variables en todas las ocasiones; los individuos pueden cambiar o faltar en alguna. Si no están todos en todas las ocasiones, no se dibujan trayectorias de individuos, solo sus puntos de cada ocasión. Comparando individuos, los mismos individuos en todas las ocasiones.",
+      "No se aceptan celdas vacías (un individuo presente en una ocasión al que le falta un valor): hay que completarlas o eliminar esas filas."),
+    no_usar = c(
+      "Una sola ocasión: es un biplot.",
+      "Un \\(k\\) igual al número de variables comparando variables: todos los subespacios son el espacio completo y la similitud vale 1 siempre.",
+      "Cuando la pregunta es hacia dónde se mueve todo el conjunto (cambio de nivel): cada ocasión se centra con su propia media."),
+    calculos = c(
+      "<b>1. Plano de cada ocasión.</b> Cada tabla \\(X_t\\) se centra (y, si se elige, se escala) con su propia media y desviación, y se descompone: \\(X_t = U_t D_t V_t^{\\top}\\). Se guardan los \\(k\\) primeros ejes.",
+      "<b>2. Subespacio consenso.</b> Comparando variables con JK, \\(G = \\sum_t V_t V_t^{\\top}\\); con GH, los marcadores de las variables llevan \\(D\\) y \\(H = \\sum_t V_t D_t^{2} V_t^{\\top}\\) (Teorema 3). Comparando individuos es igual con \\(U_t\\): sin \\(D\\) con GH y con \\(D\\) con JK. Los ejes comunes \\(b_1, \\dots, b_k\\) son los \\(k\\) primeros vectores propios.",
+      "<b>3. Similitud (índices i-vi).</b> Cada eje común se proyecta sobre el plano de cada ocasión, sin su \\(D\\) (Tabla 1: \\(c = V_2 V_2^{\\top} e\\)): \\[ c_{tj} = \\cos^{2}\\theta_{tj} = b_j^{\\top} V_t V_t^{\\top} b_j \\] Estos valores forman la matriz \\(C\\). Ángulo (i): \\(\\theta_{tj}\\); similitud de cada eje (iv): promedio de su columna; similitud global (iii): promedio de \\(C\\), que con JK es \\(\\sum_{j\\le k}\\lambda_j/(g\\,k)\\).",
+      "<b>4. Variabilidad (índices vii-ix).</b> Proporción de la variabilidad de cada ocasión que recoge cada eje común: \\(b_j^{\\top} X_t^{\\top} X_t b_j / \\mathrm{traza}(X_t^{\\top} X_t)\\); la suma sobre los ejes da la del plano común, que se compara con la del plano propio de la ocasión.",
+      "<b>5. Contribuciones (índice x).</b> Con las tablas de todas las ocasiones apiladas, \\(X^{*} = X B\\); la contribución del eje a cada variable es el cuadrado de su correlación con él (por mil)."),
+    lectura = c(
+      "<b>Flechas</b>: los elementos comparados en el subespacio consenso (variables, comparando variables). Ángulo pequeño entre ellas: se comportan parecido en el conjunto de ocasiones.",
+      "<b>Trayectorias de los individuos</b>: un punto por ocasión unido en orden. Una trayectoria corta indica un individuo estable; una que va y vuelve, un comportamiento que alterna.",
+      "<b>Trayectorias de las variables</b>: la parte de cada ocasión en la flecha del consenso.",
+      "<b>Tablas</b>: matriz \\(C\\) y ángulos (qué ocasión se aparta del consenso y en qué eje), similitud global, variabilidad de cada ocasión en el plano común frente al propio, y contribuciones.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_metabiplot.R</code>: las funciones del método, <code>metabi_armar_cubo()</code>, <code>metabi_planos()</code>, <code>metabi_consenso()</code>, <code>metabi_similitud()</code>, <code>metabi_variabilidad()</code>, <code>metabi_trayectorias()</code> y <code>metabi_grafico()</code>.",
+      "<code>R/mod_metabiplot.R</code>: <code>calcular_metabiplot()</code> (las reúne en el resultado común), la pantalla, la lectura guiada y la Sintaxis R.",
+      "Validado con MultBiplot (Vicente-Villardón) en los datos de energía eléctrica (<code>prodelec</code>), comparando variables con JK, estandarizando cada año y \\(k = 2\\): valores propios del consenso 4,9948 y 4,7738, similitud global 0,9769 y variabilidad acumulada del plano común 79,1 / 78,1 / 81,1 / 74,2 / 69,2 %."),
+    referencias = list(
+      modulo = c(REF$martin2002),
+      original = c(REF$krzanowski1979))),
+
+  # ------------------------------------------------------- STATIS Canónico ----
+  statis_canonico = list(
+    titulo = "STATIS Canónico",
+    subtitulo = "STATIS con la métrica de Mahalanobis entre las medias de grupos definidos a priori (Vallejo-Arboleda, Vicente-Villardón y Galindo-Villardón, 2007)",
+    resumen = list(
+      para_que = "Saber si las diferencias entre grupos definidos a priori (tratamientos, regiones) se mantienen en varias tablas, ocasiones o bloques de variables, y qué variables las producen.",
+      entrada = "Una columna de grupos y varias tablas: una por ocasión (formato largo) o bloques de variables de una sola hoja. Los mismos grupos, con el mismo tamaño, en todas las tablas.",
+      no_usar = "Sin grupos a priori (usa STATIS). Con tablas en las que no hay más individuos que grupos + variables: la covarianza dentro de los grupos no se puede invertir.",
+      lectura = "Flechas: medias de compromiso de los grupos. Puntos unidos: cada variable en cada tabla. La proyección de una variable sobre la flecha de un grupo aproxima el efecto del grupo en esa variable."),
+    para_que = c(
+      "Con individuos clasificados en grupos y medidos en varias ocasiones, un MANOVA o un análisis canónico por ocasión no muestra la evolución en el tiempo, y STATIS sobre los datos brutos confunde la variabilidad entre grupos con la de dentro de los grupos.",
+      "El STATIS Canónico aplica las tres etapas de STATIS (interestructura, compromiso e intraestructura) a las distancias de <b>Mahalanobis</b> entre las medias de los grupos: busca la dirección de máxima discriminación común a todas las tablas.",
+      "Su aporte es un <b>biplot</b> sobre ese sistema de referencia común: las medias de compromiso de los grupos y la trayectoria de cada variable a lo largo de las tablas, de mejor calidad que las trayectorias clásicas de STATIS."),
+    entrada = c(
+      "Una columna con el grupo de cada individuo (definido antes del análisis) y las tablas de una de estas dos formas:",
+      "<b>Una tabla por ocasión</b>: hoja en formato largo, una fila por individuo y ocasión, con columna de ocasión. Los individuos pueden cambiar entre ocasiones.",
+      "<b>Bloques de variables</b>: una sola hoja, una fila por individuo, y varios bloques de columnas. El método vale con tablas de variables distintas (sección 1 del artículo).",
+      "Los mismos grupos en todas las tablas y con el mismo número de individuos (la métrica \\(D\\) es común). En cada tabla, más individuos que grupos + variables."),
+    no_usar = c(
+      "Sin grupos a priori: usa STATIS o STATIS DUAL.",
+      "Con 2 grupos: solo hay una dirección de discriminación y no se puede dibujar un plano. Con 3 grupos el plano recoge toda la información (\\(G - 1 = 2\\) ejes).",
+      "Con variables redundantes o constantes dentro de los grupos: la covarianza dentro de los grupos no se puede invertir."),
+    calculos = c(
+      "<b>1. Estudio de cada tabla.</b> Con la tabla centrada \\(X_k\\), las medias de los grupos \\(\\bar X_k\\) (\\(G \\times J_k\\)), la métrica \\(D = \\mathrm{diag}(I_1, \\dots, I_G)\\) y la covarianza dentro de los grupos \\[ S_k = \\frac{X_k^{\\top}X_k - \\bar X_k^{\\top} D \\bar X_k}{I - G}, \\] el objeto de la tabla es \\(W_k = \\bar X_k S_k^{-1} \\bar X_k^{\\top}\\): los productos escalares de Mahalanobis entre las medias.",
+      "<b>2. Interestructura.</b> \\(\\langle W_k | W_{k'} \\rangle = \\mathrm{tr}(D W_k D W_{k'})\\). Con los estudios normalizados es el coeficiente RV. Las tablas se representan con \\(E = L\\,\\Gamma^{1/2}\\), de \\(S^W = L \\Gamma L^{\\top}\\).",
+      "<b>3. Compromiso.</b> \\(W_c = \\sum_k \\alpha_k W_k\\), con \\(\\alpha_k = \\frac{1}{\\sqrt{\\gamma_1}} \\left( \\sum_{\\tau} \\sqrt{s_{\\tau\\tau}} \\right) l_{k1}\\). De \\(D^{1/2} W_c D^{1/2} = P \\Delta P^{\\top}\\) salen las medias de compromiso \\(A^c = D^{-1/2} P \\Delta^{1/2}\\) (ec. 3).",
+      "<b>4. Biplot.</b> Los marcadores de las variables de la tabla \\(k\\) son \\(\\tilde B_k = \\bar X_k^{\\top} D^{1/2} P \\Delta^{-1/2}\\), de modo que \\(\\bar X_k = A^c \\tilde B_k^{\\top}\\) (ec. 5). Es un biplot RMP: conserva las distancias de Mahalanobis entre las medias.",
+      "<b>5. Calidades.</b> De cada media de compromiso: su cos² con el plano (tabla 1 del artículo). De cada variable, en cada tabla y en todas: la parte de su suma de cuadrados (con la métrica \\(D\\)) que recoge el plano (tablas 3 y 4).",
+      "<b>6. Trayectorias clásicas de los grupos</b> (ec. 4): \\(W_k D U \\Delta^{-1/2}\\), con \\(U = D^{-1/2} P\\). En la app se multiplican por \\(\\sum \\alpha\\) para que el compromiso sea su baricentro con pesos \\(\\alpha / \\sum \\alpha\\), como en el STATIS de la app. El artículo imprime \\(\\Delta^{1/2}\\); el exponente solo cambia la escala de cada eje y no la calidad (cos²)."),
+    lectura = c(
+      "<b>Interestructura</b>: tablas con flechas largas y juntas comparten la misma estructura de diferencias entre grupos; los pesos dicen cuánto aporta cada tabla al compromiso.",
+      "<b>Medias de compromiso</b>: la distancia entre dos grupos aproxima su distancia de Mahalanobis común; grupos cerca del origen apenas se distinguen.",
+      "<b>Biplot</b>: la proyección del punto de una variable en una tabla sobre la flecha de un grupo aproxima el efecto de ese grupo en esa variable. Una trayectoria con los puntos juntos indica que la diferencia entre grupos en esa variable es estable; puntos alejados, que cambia entre tablas.",
+      "Las variables se dibujan multiplicadas por una constante (se indica en el subtítulo) para verlas a la escala de los grupos; la lectura no cambia.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_statis_canonico.R</code>: <code>motor_statis_canonico()</code>, <code>statis_canonico()</code> (formato largo), <code>statis_canonico_bloques()</code> (bloques de variables), las calidades, la lectura guiada y <code>grafico_biplot_canonico()</code>.",
+      "<code>R/mod_statis_canonico.R</code>: la pantalla y la Sintaxis R.",
+      "Base de ejemplo aportada por Marlon: cacao de pequeños productores en 19 provincias de Ecuador (2023), con las regiones como grupos y tres bloques de indicadores (tamaño, aprovechamiento y resultados).",
+      "Comprobado en <code>tests/testthat/test-statis-canonico.R</code>: con tablas idénticas el compromiso es el análisis canónico de poblaciones (los valores propios son proporcionales a los de \\(S^{-1}B\\), como <code>MASS::lda</code>) y las distancias entre las medias de compromiso son proporcionales a las de Mahalanobis; se cumplen \\(\\bar X_k = A^c \\tilde B_k^{\\top}\\) y el baricentro."),
+    referencias = list(
+      modulo = c(REF$vallejo2007),
+      original = c(REF$lavit1994, REF$gabriel1995, REF$rfd2024))),
 
   # ---------------------------------------------------- DUAL Neutrosófico ----
   statis_dual_neutro = list(

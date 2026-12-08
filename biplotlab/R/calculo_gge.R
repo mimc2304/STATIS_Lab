@@ -120,7 +120,15 @@ gge_descomposicion <- function(datos, tipo_particion="GH"){
   rownames(columnas) <- colnames(datos)
   colnames(columnas) <- ejes
   
-  return(list(filas=filas,columnas=columnas,valor_singular=d,valor_propio=d*d,particion=tipo_particion,datos_centrados=datos))
+  # Coordenadas principales (U D y V D): con ellas se calculan las calidades, que no
+  # dependen de la partición elegida (con JK, GH o SQ los marcadores no sirven para eso).
+  principales_filas <- u %*% diag(d)
+  principales_columnas <- v %*% diag(d)
+  dimnames(principales_filas) <- dimnames(filas)
+  dimnames(principales_columnas) <- dimnames(columnas)
+
+  return(list(filas=filas,columnas=columnas,valor_singular=d,valor_propio=d*d,particion=tipo_particion,datos_centrados=datos,
+              principales_filas=principales_filas,principales_columnas=principales_columnas))
   
 }
 
@@ -138,8 +146,12 @@ gge_resultados <- function(lista, eje=c(1,2)){
     "% Acumulado"    = acumulado,
     check.names = FALSE
   )
-  calidad_filas <- lista$filas^2/rowSums(lista$filas^2)*1000
-  calidad_columnas <- lista$columnas^2/rowSums(lista$columnas^2)*1000
+  # Calidad (cos² en ‰) con las coordenadas principales U D y V D: es la misma para
+  # cualquier partición (JK, GH, HJ o SQ).
+  pf <- if (!is.null(lista$principales_filas)) lista$principales_filas else lista$filas
+  pc <- if (!is.null(lista$principales_columnas)) lista$principales_columnas else lista$columnas
+  calidad_filas <- pf^2/rowSums(pf^2)*1000
+  calidad_columnas <- pc^2/rowSums(pc^2)*1000
   
   contrib_filas <- sweep(lista$filas^2,2,colSums(lista$filas^2),"/")*1000
   contrib_columnas <- sweep(lista$columnas^2,2,colSums(lista$columnas^2),"/")*1000

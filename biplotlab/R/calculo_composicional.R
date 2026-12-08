@@ -293,8 +293,12 @@ calcular_composicional <- function(datos, variables = NULL, tipo = c("HJ", "GH",
     out[tot == 0, ] <- 0
     out
   }
-  calidad_filas <- cos2(filas)
-  calidad_columnas <- cos2(columnas)
+  # Con las coordenadas principales U D y V D, así la calidad no cambia con la partición
+  # (con GH o JK los marcadores U o V no sirven para calcularla).
+  calidad_filas <- cos2(U %*% D)
+  calidad_columnas <- cos2(V %*% D)
+  dimnames(calidad_filas) <- dimnames(filas)
+  dimnames(calidad_columnas) <- dimnames(columnas)
   
   # Contribuciones
   contrib_filas <- U^2

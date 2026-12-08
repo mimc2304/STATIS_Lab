@@ -25,15 +25,26 @@ test_that("GGE: inercia de Ontario (centrado por ambiente, GH)", {
   expect_equal(round(res$inercia$`% Acumulado`[2], 2), 78.05)
 })
 
-test_that("GGE: calidad (por mil) con las coordenadas de la partición, como la GUI", {
+test_that("GGE: calidad (por mil) con las coordenadas principales U D y V D", {
   res <- calcular_gge(ontario(), particion = "GH")
   t <- gge_tablas(res)$calidad_filas
   kat <- unlist(t[t$Genotipo == "kat", c("Eje 1", "Eje 2", "Plano 1-2")])
-  expect_equal(unname(kat), c(528, 17, 545))
+  expect_equal(unname(kat), c(955, 10, 965))
   plano <- stats::setNames(t$`Plano 1-2`, t$Genotipo)
-  expect_equal(unname(plano[c("fun", "ann", "rub")]), c(402, 181, 96))
+  expect_equal(unname(plano[c("fun", "ann", "rub")]), c(825, 682, 275))
   t13 <- gge_tablas(res, ejes = c(1, 3))$calidad_filas
-  expect_equal(t13$`Plano 1-3`[t13$Genotipo == "kat"], 533)
+  expect_equal(t13$`Plano 1-3`[t13$Genotipo == "kat"], 956)
+  # Cálculo directo: cos² de U D (genotipos) y de V D (ambientes), en ‰
+  Z <- res$datos_centrados; s <- svd(Z)
+  J <- s$u %*% diag(s$d); H <- s$v %*% diag(s$d); q <- gge_resultados(res)
+  expect_equal(unname(q$calidad_filas[, seq_len(ncol(J))]), 1000 * J^2 / rowSums(J^2), tolerance = 1e-10)
+  expect_equal(unname(q$calidad_columnas[, seq_len(ncol(H))]), 1000 * H^2 / rowSums(H^2), tolerance = 1e-10)
+  # La calidad no depende de la partición (JK, GH, HJ o SQ)
+  for (p in c("JK", "HJ", "SQ")) {
+    otra <- gge_resultados(calcular_gge(ontario(), particion = p))
+    expect_equal(otra$calidad_filas, q$calidad_filas)
+    expect_equal(otra$calidad_columnas, q$calidad_columnas)
+  }
 })
 
 test_that("GGE: JK, GH y SQ reconstruyen la tabla; HJ no (U·D²·V')", {
@@ -289,12 +300,12 @@ test_that("GGE: opciones de dibujo (nombres, negrita, resaltar, atenuar) sin cam
 test_that("GGE: el biplot oculta lo que no llega a la calidad mínima en el plano", {
   res <- calcular_gge(ontario(), particion = "GH")
   q <- round(gge_resultados(res)$calidad_filas[, "Plano"])
-  expect_equal(unname(q[c("kat", "fun", "ann", "rub")]), c(545, 402, 181, 96))
-  g <- gge_grafico_herramienta(res, "biplot", cal_filas = 400, cal_columnas = 1000)
+  expect_equal(unname(q[c("kat", "fun", "ann", "rub")]), c(965, 825, 682, 275))
+  g <- gge_grafico_herramienta(res, "biplot", cal_filas = 700, cal_columnas = 1000)
   textos <- unlist(lapply(capa(g, "GeomTextRepel"), `[[`, "label"))
   expect_true(all(c("kat", "fun") %in% textos))
   expect_false(any(c("ann", "rub") %in% textos))
-  expect_equal(sum(textos %in% names(q)), sum(q >= 400))
+  expect_equal(sum(textos %in% names(q)), sum(q >= 700))
   expect_false(any(colnames(res$tabla) %in% textos))
   # Sin mínimo se dibujan todos
   g0 <- gge_grafico_herramienta(res, "biplot")
