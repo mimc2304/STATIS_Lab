@@ -1,0 +1,39 @@
+Anio,Provincia,Region,Superficie_cosechada_ha,Produccion_t,Rendimiento_t_ha
+2023,Azuay,Sierra,235,165,0.7
+2023,Bolivar,Sierra,10884,11930,1.1
+2023,Canar,Sierra,1054,329,0.3
+2023,Chimborazo,Sierra,184,113,0.6
+2023,Cotopaxi,Sierra,3477,3471,1.0
+2023,El Oro,Costa,5618,4388,0.8
+2023,Esmeraldas,Costa,69122,38824,0.6
+2023,Guayas,Costa,58459,44489,0.8
+2023,Imbabura,Sierra,216,101,0.5
+2023,Los Rios,Costa,85954,72926,0.8
+2023,Manabi,Costa,79129,56247,0.7
+2023,Morona Santiago,Amazonia,61,50,0.8
+2023,Napo,Amazonia,10466,5653,0.5
+2023,Orellana,Amazonia,19608,6377,0.3
+2023,Pichincha,Sierra,6484,3874,0.6
+2023,Santa Elena,Costa,356,600,1.7
+2023,Santo Domingo de los Tsachilas,Costa,18478,15543,0.8
+2023,Sucumbios,Amazonia,22447,10323,0.5
+2023,Zamora Chinchipe,Amazonia,579,249,0.4
+2024,Azuay,Sierra,2923,2478,0.85
+2024,Bolivar,Sierra,19703,18526,0.94
+2024,Canar,Sierra,7278,5192,0.71
+2024,Chimborazo,Sierra,482,424,0.88
+2024,Cotopaxi,Sierra,6750,4225,0.63
+2024,El Oro,Costa,21779,16983,0.78
+2024,Esmeraldas,Costa,82907,64757,0.78
+2024,Guayas,Costa,90853,70070,0.77
+2024,Imbabura,Sierra,620,466,0.75
+2024,Los Rios,Costa,117784,105185,0.89
+2024,Manabi,Costa,106654,80008,0.75
+2024,Morona Santiago,Amazonia,80,69,0.87
+2024,Napo,Amazonia,12769,8573,0.67
+2024,Orellana,Amazonia,7995,5663,0.71
+2024,Pichincha,Sierra,9646,7486,0.78
+2024,Santa Elena,Costa,582,591,1.01
+2024,Santo Domingo de los Tsachilas,Costa,28344,21351,0.75
+2024,Sucumbios,Amazonia,23708,15995,0.67
+2024,Zamora Chinchipe,Amazonia,545,385,0.71

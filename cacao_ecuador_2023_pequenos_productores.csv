@@ -1,0 +1,20 @@
+Provincia,Region,UPA,Superficie_plantada_ha,Superficie_cosechada_ha,Produccion_t,Rendimiento_t_ha
+Los Rios,Costa,46495,97017,85954,72926,0.8
+Manabi,Costa,49489,96964,79129,56247,0.7
+Guayas,Costa,31687,65881,58459,44489,0.8
+Esmeraldas,Costa,37799,89641,69122,38824,0.6
+Santo Domingo de los Tsachilas,Costa,8914,20515,18478,15543,0.8
+Bolivar,Sierra,5074,11306,10884,11930,1.1
+Sucumbios,Amazonia,16632,28231,22447,10323,0.5
+Orellana,Amazonia,17299,28655,19608,6377,0.3
+Napo,Amazonia,5373,12211,10466,5653,0.5
+El Oro,Costa,2942,7536,5618,4388,0.8
+Pichincha,Sierra,3980,7410,6484,3874,0.6
+Cotopaxi,Sierra,2992,3960,3477,3471,1.0
+Santa Elena,Costa,172,667,356,600,1.7
+Canar,Sierra,650,1464,1054,329,0.3
+Zamora Chinchipe,Amazonia,830,677,579,249,0.4
+Azuay,Sierra,84,288,235,165,0.7
+Chimborazo,Sierra,122,210,184,113,0.6
+Imbabura,Sierra,166,259,216,101,0.5
+Morona Santiago,Amazonia,186,134,61,50,0.8
