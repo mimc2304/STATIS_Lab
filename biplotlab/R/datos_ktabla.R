@@ -21,6 +21,11 @@
 #' - `"cacao"`: cacao de pequeños productores en Ecuador, 2023: 19 provincias en
 #'   3 regiones (RFD y Rabo Foundation, 2024, con datos de INEC-ESPAC). Aportada
 #'   por Marlon. STATIS Canónico con bloques de variables.
+#' - `"neutro_statis"`, `"neutro_electricidad"`: fitoplancton de Riaño (7 niveles ×
+#'   10 fechas) y electricidad de España (11 comunidades × 5 años), con las ternas
+#'   T, I y F construidas a partir de los datos reales. STATIS y DUAL Neutrosóficos.
+#' - `"neutro_victimizacion"`: encuesta de victimización del INEC con la provincia
+#'   como ocasión y 3 preguntas de seguridad. DUAL Neutrosófico.
 #' @param nombre nombre de la base.
 #' @return data.frame en formato largo (una fila por individuo y ocasión).
 #' @export
@@ -76,19 +81,37 @@ ejemplo_statis <- function(nombre = BASES_KTABLA) {
       rownames(datos) <- datos$Provincia
       datos
     },
-    # Bases dummy para entender los métodos neutrosóficos (generadas con
-    # datos_prueba_neutro/generar_bases.R; no son datos reales)
-    neutro_statis = , neutro_dual = , neutro_encuesta = {
-      archivo <- c(neutro_statis = "neutro_statis_meau.csv", neutro_dual = "neutro_dual_jv73.csv",
-                   neutro_encuesta = "neutro_encuesta.csv")[[nombre]]
-      ruta <- system.file("extdata", archivo, package = "biplotlab")
-      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", archivo)
-      datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
-      # Nombre de fila único: individuo + ocasión
-      rownames(datos) <- switch(nombre,
-        neutro_statis = paste(datos$Sitio, datos$Estacion, sep = "_"),
-        neutro_dual = paste(datos$Rio, datos$Pez, sep = "_"),
-        neutro_encuesta = paste(datos$Persona, datos$Ronda, sep = "_"))
+    # Bases REALES para los métodos neutrosóficos. Las dos primeras son medidas: sus ternas
+    # (T, I, F) se construyen con ternas_inestabilidad() (ver ternas_datos_reales.R).
+    # La tercera son respuestas categóricas, que la app recodifica a T, I, F.
+    neutro_statis = {
+      ruta <- system.file("extdata", "fitoplancton_riano.csv", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "fitoplancton_riano.csv")
+      riano <- utils::read.csv(ruta, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+      grupos <- c("CIANOF", "CRISOF", "HAPTOF", "CRASP", "CRIPTOF", "DINOF", "DIATOM", "EUGLEN",
+                  "PRASIN", "CLOROF", "ZIGOF", "XANTOF", "ALGAS")
+      datos <- ternas_inestabilidad(riano, grupos, "Fecha", "Nivel", logaritmo = TRUE)
+      rownames(datos) <- paste(datos$Nivel, datos$Fecha, sep = "_")
+      datos
+    },
+    neutro_electricidad = {
+      ruta <- system.file("extdata", "prodelec.csv", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "prodelec.csv")
+      prodelec <- utils::read.csv(ruta, stringsAsFactors = FALSE, fileEncoding = "UTF-8")
+      datos <- ternas_inestabilidad(prodelec, c("H", "NCF", "Cc", "RE"), "year", "var")
+      rownames(datos) <- paste(datos$var, datos$year, sep = "_")
+      datos
+    },
+    neutro_victimizacion = {
+      ruta <- system.file("extdata", "victimizacion_informantes.sav", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "victimizacion_informantes.sav")
+      sav <- haven::read_sav(ruta, user_na = FALSE)
+      preguntas <- c("I5301", "I5304", "I5309")
+      datos <- convertir_etiquetadas(sav[, preguntas, drop = FALSE], etiquetas = TRUE)
+      # El código de ciudad empieza con el de la provincia (CIUDAD %/% 10000); el 90 es la zona no delimitada
+      datos <- data.frame(Provincia = sprintf("%02d", as.integer(sav$CIUDAD) %/% 10000L), datos,
+                          check.names = FALSE)
+      rownames(datos) <- paste0("Persona_", seq_len(nrow(datos)))
       datos
     }
   )
@@ -144,33 +167,34 @@ BLOQUES_EJEMPLO <- list(
                    Aprovechamiento = c("ln_Superficie_cosechada", "Fraccion_cosechada"),
                    Resultados = c("ln_Produccion", "Rendimiento_t_ha")),
     preparacion_x = "parcial", preparacion_y = "parcial", nominales = c("Provincia", "Region")),
-  # Bases dummy de los métodos neutrosóficos. Los módulos neutrosóficos leen de aquí la
+  # Bases REALES de los métodos neutrosóficos. Los módulos neutrosóficos leen de aquí la
   # ocasión, los individuos, el formato, los pesos de la puntuación S = wT·T + wI·(1-I) + wF·(1-F)
   # (los del artículo: 0,50 / 0,30 / 0,20) y la preparación. «x» lista las columnas _T solo
   # para que el resto de módulos de K-tablas tenga un reparto válido.
-  neutro_statis = list(
-    x = paste0(c("Temp", "Flow", "pH", "Cond", "Oxyg", "Bdo5", "Oxyd", "Ammo", "Nitr", "Phos"), "_T"),
-    y = character(), ocasion = "Estacion", individuo = "Sitio", formato = "ternas",
-    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Ambiente (T)", nombre_y = "Y",
-    # «total»: la preparación de las pruebas validadas contra ade4 (con «parcial» también corre)
-    preparacion_x = "total", preparacion_y = "total", nominales = c("Estacion", "Sitio")),
-  neutro_dual = list(
-    x = paste0(c("Alt", "Das", "Pen", "Smm", "Qmm", "Vme"), "_T"),
-    y = character(), ocasion = "Rio", individuo = "Pez", formato = "ternas",
-    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Morfología (T)", nombre_y = "Y",
-    preparacion_x = "total", preparacion_y = "total", nominales = c("Rio", "Pez")),
-  neutro_encuesta = list(
-    x = character(), y = character(), ocasion = "Ronda", individuo = "Persona",
-    formato = "respuestas", variables = c("P1", "P2", "P3"),
+  neutro_statis = list(                        # Riaño: mismos 7 niveles en 10 fechas
+    x = paste0(c("CIANOF", "CRISOF", "HAPTOF", "CRASP", "CRIPTOF", "DINOF", "DIATOM", "EUGLEN",
+                 "PRASIN", "CLOROF", "ZIGOF", "XANTOF", "ALGAS"), "_T"),
+    y = character(), ocasion = "Fecha", individuo = "Nivel", formato = "ternas",
+    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Fitoplancton (T)", nombre_y = "Y",
+    preparacion_x = "total", preparacion_y = "total", nominales = c("Fecha", "Nivel")),
+  neutro_electricidad = list(                  # España: mismas 11 comunidades en 5 años
+    x = paste0(c("H", "NCF", "Cc", "RE"), "_T"),
+    y = character(), ocasion = "year", individuo = "var", formato = "ternas",
+    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Energía (T)", nombre_y = "Y",
+    preparacion_x = "total", preparacion_y = "total", nominales = c("year", "var")),
+  neutro_victimizacion = list(                 # INEC: personas distintas en cada provincia
+    x = character(), y = character(), ocasion = "Provincia",   # sin columna de individuos: nombres de fila
+    formato = "respuestas", variables = c("I5301", "I5304", "I5309"),
     pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Preguntas", nombre_y = "Y",
-    preparacion_x = "total", preparacion_y = "total", nominales = c("Ronda", "Persona"))
+    preparacion_x = "total", preparacion_y = "total",
+    nominales = c("Provincia", "I5301", "I5304", "I5309"))
 )
 
 # Todas las bases que lee ejemplo_statis(). Doubs y Banco Mundial siguen disponibles
 # para las pruebas y la Sintaxis R, pero no se ofrecen en el menú: en Doubs el eje 1
 # absorbe el 88 % y en Banco Mundial hay solo 7 países y el test no es significativo
 BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao",
-                  "neutro_statis", "neutro_dual", "neutro_encuesta")
+                  "neutro_statis", "neutro_electricidad", "neutro_victimizacion")
 
 # Bases de ejemplo que ofrece el panel Datos (etiqueta = nombre en ejemplo_statis())
 EJEMPLOS_STATIS <- c(
@@ -179,7 +203,7 @@ EJEMPLOS_STATIS <- c(
   "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
   "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec",
   "Cacao en Ecuador 2023: 19 provincias en 3 regiones (STATIS Canónico)" = "cacao",
-  "Dummy con ternas T, I, F: 4 estaciones × 6 sitios (STATIS Neutrosófico)" = "neutro_statis",
-  "Dummy con ternas T, I, F: 12 ríos, 92 peces (DUAL Neutrosófico)" = "neutro_dual",
-  "Dummy de encuesta: 3 rondas × 20 personas (STATIS Neutrosófico y DUAL Neutrosófico)" = "neutro_encuesta"
+  "Fitoplancton de Riaño: 7 profundidades × 10 fechas (STATIS Neutrosófico)" = "neutro_statis",
+  "Electricidad en España: 11 comunidades × 5 años (STATIS Neutrosófico y DUAL Neutrosófico)" = "neutro_electricidad",
+  "Victimización INEC: 3 preguntas por provincia, 117.737 personas (DUAL Neutrosófico)" = "neutro_victimizacion"
 )

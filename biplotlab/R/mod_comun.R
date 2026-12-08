@@ -60,9 +60,9 @@ opciones_plano <- function(ns) {
     shiny::div(class = "bl-fila-2",
                shiny::selectInput(ns("eje_h"), "Eje horizontal", 1:2, selected = 1),
                shiny::selectInput(ns("eje_v"), "Eje vertical", 1:2, selected = 2)),
-    shiny::checkboxInput(ns("voltear_h"), "Voltear eje horizontal", FALSE),
-    shiny::checkboxInput(ns("voltear_v"), "Voltear eje vertical", FALSE),
-    shiny::p(class = "bl-help", "Voltear cambia solo la orientación: distancias, ángulos e inercia no cambian."),
+    shiny::checkboxInput(ns("voltear_h"), "Rotar eje horizontal", FALSE),
+    shiny::checkboxInput(ns("voltear_v"), "Rotar eje vertical", FALSE),
+    shiny::p(class = "bl-help", "Rotar cambia solo la orientación: distancias, ángulos e inercia no cambian."),
     shiny::checkboxInput(ns("etiquetas"), "Mostrar etiquetas", TRUE),
     shiny::sliderInput(ns("tam_texto"), "Tamaño de las etiquetas", min = 2, max = 6, value = 3.2, step = 0.2)
   )

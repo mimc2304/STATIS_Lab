@@ -337,14 +337,14 @@ TEORIA_KTABLAS <- list(
   # ---------------------------------------------------------------- STATIS ----
   statis = list(
     titulo = "STATIS",
-    subtitulo = "Estructuración de tablas de tres vías: los mismos individuos en K ocasiones (Escoufier, 1973; Lavit et al., 1994)",
+    subtitulo = "Estructuración de tablas de tres vías: los mismos individuos en K ocasiones (Escoufier, 1973; L'Hermier des Plantes, 1976; Lavit et al., 1994)",
     resumen = list(
       para_que = "Encontrar la configuración común de los individuos a lo largo de varias ocasiones, y ver qué ocasiones se parecen, cuáles pesan más y cómo se mueve cada individuo respecto a esa configuración común.",
       entrada = "Formato largo: una fila por individuo y ocasión, con una columna de ocasión y otra de individuos. Los mismos individuos en todas las ocasiones; las variables pueden coincidir o no (con bloques de columnas, <code>statis_bloques()</code>).",
       no_usar = "Individuos que cambian de una ocasión a otra (usar STATIS DUAL), una sola ocasión (usar un ACP o un HJ-Biplot) o datos faltantes.",
       lectura = "Interestructura: ocasiones con flechas cercanas tienen configuraciones parecidas. Compromiso: individuos cercanos se parecen en el conjunto de las ocasiones; el círculo dice qué variables definen cada eje. Trayectorias: cómo se mueve cada individuo de una ocasión a otra."),
     para_que = c(
-      "El STATIS compara K tablas que describen a <b>los mismos individuos</b> en K ocasiones (años, estaciones, evaluadores, condiciones). En lugar de comparar las tablas variable por variable, compara la <b>configuración de los individuos</b> de cada ocasión (la matriz de productos escalares entre individuos) y construye con ellas un compromiso: la configuración que mejor resume a todas.",
+      "El STATIS compara K tablas que describen a <b>los mismos individuos</b> en K ocasiones (años, estaciones, evaluadores, condiciones). En lugar de comparar las tablas variable por variable, compara la <b>configuración de los individuos</b> de cada ocasión (la matriz de productos escalares entre individuos) y construye con ellas un compromiso: la configuración que mejor resume a todas. El método nace en la tesis de L'Hermier des Plantes (1976), que lo llamó STATIS (<i>Structuration des Tableaux à Trois Indices de la Statistique</i>), y se desarrolla en Lavit et al. (1994).",
       "Responde a tres preguntas: <b>¿se parecen las ocasiones?</b> (interestructura), <b>¿cómo es la configuración común?</b> (compromiso) y <b>¿cómo se aparta cada ocasión de ella?</b> (intraestructura, trayectorias). Cada tabla puede tener sus propias variables, siempre que los individuos sean los mismos."),
     entrada = c(
       "Hoja en formato largo: una fila por individuo y ocasión, con una columna que indique la ocasión y otra con el nombre del individuo.",
@@ -390,7 +390,7 @@ TEORIA_KTABLAS <- list(
       no_usar = "Variables distintas en cada ocasión (usar STATIS con bloques) o una sola ocasión.",
       lectura = "Interestructura: ocasiones con flechas cercanas tienen relaciones entre variables parecidas. Círculo: variables bien representadas con ángulo pequeño se relacionan directamente en el conjunto de las ocasiones. Trayectorias: cómo se ve cada variable desde cada ocasión."),
     para_que = c(
-      "El STATIS DUAL compara K tablas que tienen <b>las mismas variables</b> medidas sobre individuos que pueden ser otros en cada ocasión. En lugar de comparar individuos, compara las <b>matrices de relaciones entre variables</b> de cada ocasión (correlaciones o covarianzas) y busca su estructura común.",
+      "El STATIS DUAL compara K tablas que tienen <b>las mismas variables</b> medidas sobre individuos que pueden ser otros en cada ocasión. En lugar de comparar individuos, compara las <b>matrices de relaciones entre variables</b> de cada ocasión (correlaciones o covarianzas) y busca su estructura común. La versión dual del STATIS se presenta en Lavit (1988), el libro de referencia de la familia STATIS, y se detalla en Lavit et al. (1994).",
       "Responde a tres preguntas: <b>¿se mantienen las relaciones entre variables a lo largo de las ocasiones?</b> (interestructura), <b>¿cuál es la estructura común?</b> (compromiso y círculo de correlaciones) y <b>¿qué variables y ocasiones se desvían de ella?</b> (trayectorias). Es el equivalente, en variables, del STATIS."),
     entrada = c(
       "Hoja en formato largo: una fila por individuo y ocasión, con una columna que indique la ocasión.",
@@ -424,7 +424,7 @@ TEORIA_KTABLAS <- list(
   # ----------------------------------------------------- STATIS Neutrosófico ----
   statis_neutro = list(
     titulo = "STATIS Neutrosófico",
-    subtitulo = "STATIS sobre puntuaciones neutrosóficas (Lavit et al., 1994; Bustos-Chiliquinga et al., 2026)",
+    subtitulo = "STATIS sobre puntuaciones neutrosóficas (L'Hermier des Plantes, 1976; Lavit et al., 1994; Bustos-Chiliquinga et al., 2026)",
     resumen = list(
       para_que = "Encontrar la configuración común de los individuos a lo largo de varias ocasiones cuando cada dato es una terna neutrosófica (verdad, indeterminación, falsedad), y ver qué cambia al incluir la indeterminación.",
       entrada = "Formato largo con una columna de ocasión y otra de individuos. Los mismos individuos en todas las ocasiones; para cada variable, columnas _T, _I y _F (o respuestas que se recodifican).",
@@ -459,5 +459,5 @@ TEORIA_KTABLAS <- list(
       "Validado con ternas T = dato, I = 0 y F = 1 − T, que dan el STATIS clásico, y con el cálculo algebraico de la puntuación, en <code>tests/testthat/test-statis.R</code>."),
     referencias = list(
       modulo = c(REF$abdi2012, REF$bustos2026),
-      original = c(REF$lavit1994, REF$robert1976, REF$smarandache2014, REF$peres2001)))
+      original = c(REF$lhermier1976, REF$lavit1994, REF$robert1976, REF$smarandache2014, REF$peres2001)))
 )

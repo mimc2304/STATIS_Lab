@@ -31,7 +31,7 @@ aplicar_bloques_neutro <- function(session, d, id_preparacion) {
   b <- bloques_de(d)
   if (is.null(b) || is.null(b$formato)) return(invisible(NULL))
   shiny::updateSelectInput(session, "ocasion", selected = b$ocasion)
-  shiny::updateSelectInput(session, "individuo", selected = b$individuo)
+  shiny::updateSelectInput(session, "individuo", selected = b$individuo %||% "")   # "" = nombres de fila
   shiny::updateRadioButtons(session, "formato", selected = b$formato)
   if (!is.null(b$variables)) shiny::updateSelectizeInput(session, "vars_resp", selected = b$variables)
   shiny::updateNumericInput(session, "w_T", value = b$pesos[["T"]])

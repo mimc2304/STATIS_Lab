@@ -15,7 +15,7 @@
 analisis_statis <- function() {
   analisis_familia_statis("statis", "STATIS", "table-cells", "direct", FALSE,
     "Mismos individuos en todas las ocasiones (obligatorio); las variables pueden coincidir o no",
-    "Escoufier (1973); Lavit et al. (1994); Abdi et al. (2012)")
+    "Escoufier (1973); L'Hermier des Plantes (1976); Lavit et al. (1994); Abdi et al. (2012)")
 }
 
 #' @export
@@ -29,7 +29,7 @@ analisis_statis_dual <- function() {
 analisis_statis_neutro <- function() {
   analisis_familia_statis("statis_neutro", "STATIS Neutrosófico", "circle-half-stroke", "direct", TRUE,
     "STATIS con datos neutrosóficos (T, I, F): mismos individuos en todas las ocasiones",
-    "Lavit et al. (1994); Abdi et al. (2012); Bustos-Chiliquinga et al. (2026)")
+    "L'Hermier des Plantes (1976); Lavit et al. (1994); Abdi et al. (2012); Bustos-Chiliquinga et al. (2026)")
 }
 
 analisis_familia_statis <- function(metodo, titulo, icono, familia, neutro, descripcion, referencia) {
