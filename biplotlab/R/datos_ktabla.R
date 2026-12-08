@@ -75,6 +75,21 @@ ejemplo_statis <- function(nombre = BASES_KTABLA) {
       datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
       rownames(datos) <- datos$Provincia
       datos
+    },
+    # Bases dummy para entender los métodos neutrosóficos (generadas con
+    # datos_prueba_neutro/generar_bases.R; no son datos reales)
+    neutro_statis = , neutro_dual = , neutro_encuesta = {
+      archivo <- c(neutro_statis = "neutro_statis_meau.csv", neutro_dual = "neutro_dual_jv73.csv",
+                   neutro_encuesta = "neutro_encuesta.csv")[[nombre]]
+      ruta <- system.file("extdata", archivo, package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", archivo)
+      datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
+      # Nombre de fila único: individuo + ocasión
+      rownames(datos) <- switch(nombre,
+        neutro_statis = paste(datos$Sitio, datos$Estacion, sep = "_"),
+        neutro_dual = paste(datos$Rio, datos$Pez, sep = "_"),
+        neutro_encuesta = paste(datos$Persona, datos$Ronda, sep = "_"))
+      datos
     }
   )
 }
@@ -128,13 +143,34 @@ BLOQUES_EJEMPLO <- list(
     bloques = list(Tamano = c("ln_UPA", "ln_Superficie_plantada"),
                    Aprovechamiento = c("ln_Superficie_cosechada", "Fraccion_cosechada"),
                    Resultados = c("ln_Produccion", "Rendimiento_t_ha")),
-    preparacion_x = "parcial", preparacion_y = "parcial", nominales = c("Provincia", "Region"))
+    preparacion_x = "parcial", preparacion_y = "parcial", nominales = c("Provincia", "Region")),
+  # Bases dummy de los métodos neutrosóficos. Los módulos neutrosóficos leen de aquí la
+  # ocasión, los individuos, el formato, los pesos de la puntuación S = wT·T + wI·(1-I) + wF·(1-F)
+  # (los del artículo: 0,50 / 0,30 / 0,20) y la preparación. «x» lista las columnas _T solo
+  # para que el resto de módulos de K-tablas tenga un reparto válido.
+  neutro_statis = list(
+    x = paste0(c("Temp", "Flow", "pH", "Cond", "Oxyg", "Bdo5", "Oxyd", "Ammo", "Nitr", "Phos"), "_T"),
+    y = character(), ocasion = "Estacion", individuo = "Sitio", formato = "ternas",
+    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Ambiente (T)", nombre_y = "Y",
+    # «total»: la preparación de las pruebas validadas contra ade4 (con «parcial» también corre)
+    preparacion_x = "total", preparacion_y = "total", nominales = c("Estacion", "Sitio")),
+  neutro_dual = list(
+    x = paste0(c("Alt", "Das", "Pen", "Smm", "Qmm", "Vme"), "_T"),
+    y = character(), ocasion = "Rio", individuo = "Pez", formato = "ternas",
+    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Morfología (T)", nombre_y = "Y",
+    preparacion_x = "total", preparacion_y = "total", nominales = c("Rio", "Pez")),
+  neutro_encuesta = list(
+    x = character(), y = character(), ocasion = "Ronda", individuo = "Persona",
+    formato = "respuestas", variables = c("P1", "P2", "P3"),
+    pesos = c(T = 0.50, I = 0.30, F = 0.20), nombre_x = "Preguntas", nombre_y = "Y",
+    preparacion_x = "total", preparacion_y = "total", nominales = c("Ronda", "Persona"))
 )
 
 # Todas las bases que lee ejemplo_statis(). Doubs y Banco Mundial siguen disponibles
 # para las pruebas y la Sintaxis R, pero no se ofrecen en el menú: en Doubs el eje 1
 # absorbe el 88 % y en Banco Mundial hay solo 7 países y el test no es significativo
-BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao")
+BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao",
+                  "neutro_statis", "neutro_dual", "neutro_encuesta")
 
 # Bases de ejemplo que ofrece el panel Datos (etiqueta = nombre en ejemplo_statis())
 EJEMPLOS_STATIS <- c(
@@ -142,5 +178,8 @@ EJEMPLOS_STATIS <- c(
   "Arroyo Meaudret por sitios: 6 sitios × 4 estaciones (STATICO)" = "meau_sitios",
   "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
   "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec",
-  "Cacao en Ecuador 2023: 19 provincias en 3 regiones (STATIS Canónico)" = "cacao"
+  "Cacao en Ecuador 2023: 19 provincias en 3 regiones (STATIS Canónico)" = "cacao",
+  "Dummy con ternas T, I, F: 4 estaciones × 6 sitios (STATIS Neutrosófico)" = "neutro_statis",
+  "Dummy con ternas T, I, F: 12 ríos, 92 peces (DUAL Neutrosófico)" = "neutro_dual",
+  "Dummy de encuesta: 3 rondas × 20 personas (STATIS Neutrosófico y DUAL Neutrosófico)" = "neutro_encuesta"
 )

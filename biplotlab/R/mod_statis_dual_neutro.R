@@ -23,6 +23,24 @@ AYUDA_PUNTUACION_NEUTRO <- paste(
   "Con pesos iguales es la misma puntuación T − I − F del HJ neutrosófico (después de centrar).",
   "Si en tus datos F = 1 − T, la falsedad no aporta nada propio y la app lo avisa.")
 
+# Con una base de ejemplo neutrosófica (BLOQUES_EJEMPLO) deja puestos los parámetros
+# estándar: ocasión, individuos, formato de T/I/F, variables de la encuesta, pesos de la
+# puntuación y preparación. Con un archivo propio no toca nada. Lo usan también STATIS
+# y DUAL neutrosóficos de mod_statis_familia.R (su preparación se llama prep_x).
+aplicar_bloques_neutro <- function(session, d, id_preparacion) {
+  b <- bloques_de(d)
+  if (is.null(b) || is.null(b$formato)) return(invisible(NULL))
+  shiny::updateSelectInput(session, "ocasion", selected = b$ocasion)
+  shiny::updateSelectInput(session, "individuo", selected = b$individuo)
+  shiny::updateRadioButtons(session, "formato", selected = b$formato)
+  if (!is.null(b$variables)) shiny::updateSelectizeInput(session, "vars_resp", selected = b$variables)
+  shiny::updateNumericInput(session, "w_T", value = b$pesos[["T"]])
+  shiny::updateNumericInput(session, "w_I", value = b$pesos[["I"]])
+  shiny::updateNumericInput(session, "w_F", value = b$pesos[["F"]])
+  shiny::updateSelectInput(session, id_preparacion, selected = b$preparacion_x)
+  invisible(NULL)
+}
+
 mod_statis_dual_neutro_opciones_ui <- function(id) {
   ns <- shiny::NS(id)
   ayuda <- function(...) shiny::p(class = "bl-help", ...)
@@ -121,6 +139,7 @@ mod_statis_dual_neutro_server <- function(id, datos, compartido = NULL) {
       shiny::updateSelectizeInput(session, "vars_resp", choices = setdiff(resp, via),
                                   selected = intersect(shiny::isolate(input$vars_resp), resp))
       if (!length(tern) && length(resp) >= 2) shiny::updateRadioButtons(session, "formato", selected = "respuestas")
+      aplicar_bloques_neutro(session, d, "prep")
     })
     ejes <- ejes_del_plano(input, session)
 

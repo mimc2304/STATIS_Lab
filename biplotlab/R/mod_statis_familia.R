@@ -169,6 +169,7 @@ servidor_familia_statis <- function(id, datos, metodo, familia, neutro) {
         shiny::updateSelectizeInput(session, "vars_resp", choices = setdiff(resp, via),
                                     selected = intersect(shiny::isolate(input$vars_resp), resp))
         if (!length(tern) && length(resp) >= 2) shiny::updateRadioButtons(session, "formato", selected = "respuestas")
+        aplicar_bloques_neutro(session, d, "prep_x")
       })
     }
     ejes <- ejes_del_plano(input, session)
