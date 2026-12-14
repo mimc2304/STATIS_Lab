@@ -27,6 +27,8 @@ REF <- list(
   galindo1986 = "Galindo-Villardón, P. (1986). Una alternativa de representación simultánea: HJ-Biplot. <i>Qüestiió, 10</i>(1), 13-23.",
   martin2002 = "Martín-Rodríguez, J., Galindo-Villardón, M. P. y Vicente-Villardón, J. L. (2002). Comparison and integration of subspaces from a biplot perspective. <i>Journal of Statistical Planning and Inference, 102</i>(2), 411-423. https://doi.org/10.1016/S0378-3758(01)00101-X",
   krzanowski1979 = "Krzanowski, W. J. (1979). Between-groups comparison of principal components. <i>Journal of the American Statistical Association, 74</i>(367), 703-707.",
+  vallejo2008 = "Vallejo, A., Vicente, J. L., Galindo, P., Fernández, M., Fernández, C. y Bécares, E. (2008). Análisis de la evolución en el tiempo para datos con estructura de grupos: STATIS dual canónico y modelo de medidas repetidas doblemente multivariantes. <i>Revista Colombiana de Estadística, 31</i>(2), 321-340. https://revistas.unal.edu.co/index.php/estad/article/view/29748",
+  mag2025 = "Ministerio de Agricultura y Ganadería (MAG) - SIPA (2025). <i>Panorama Agroalimentario Ecuador 2025</i>, tabla provincial de cacao con cifras de 2024 (p. 21).",
   vallejo2007 = "Vallejo-Arboleda, A., Vicente-Villardón, J. L. y Galindo-Villardón, M. P. (2007). Canonical STATIS: biplot analysis of multi-table group structured data based on STATIS-ACT methodology. <i>Computational Statistics & Data Analysis, 51</i>(9), 4193-4205. https://doi.org/10.1016/j.csda.2006.04.032",
   gabriel1995 = "Gabriel, K. R. (1995). Biplot display of multivariate categorical data, with comments on multiple correspondence analysis. En W. J. Krzanowski (Ed.), <i>Recent advances in descriptive multivariate analysis</i> (pp. 190-226). Oxford University Press.",
   rfd2024 = "Red de Instituciones Financieras de Desarrollo (RFD) y Rabo Foundation (2024). <i>Estudio sobre crédito rural y crédito agropecuario en el Ecuador, con enfoque en pequeños productores</i> (tabla 13, con datos de INEC-ESPAC 2023)."
@@ -289,6 +291,50 @@ TEORIA_KTABLAS <- list(
     referencias = list(
       modulo = c(REF$vallejo2007),
       original = c(REF$lavit1994, REF$gabriel1995, REF$rfd2024))),
+
+  # ------------------------------------------------- STATIS DUAL Canónico ----
+  statis_dual_canonico = list(
+    titulo = "STATIS DUAL Canónico",
+    subtitulo = "Versión dual del STATIS Canónico: un sistema de referencia canónico común a varias ocasiones y las trayectorias de las medias de los grupos (Vallejo, Vicente, Galindo et al., 2008)",
+    resumen = list(
+      para_que = "Ver si la forma en que las variables separan a unos grupos definidos a priori se mantiene en varias ocasiones, y cómo se mueve cada grupo de una ocasión a otra.",
+      entrada = "Formato largo: una fila por individuo y ocasión, con columna de ocasión y columna de grupos. Las mismas variables en todas las ocasiones y el mismo número de individuos por grupo.",
+      no_usar = "Sin grupos a priori (usa STATIS DUAL). Con variables distintas en cada ocasión (usa STATIS Canónico). Con variables redundantes: la covarianza dentro de los grupos no se puede invertir.",
+      lectura = "Flechas: variables compromiso. Puntos unidos: la trayectoria de la media de cada grupo; su proyección sobre una flecha aproxima el valor de esa variable en ese grupo y esa ocasión."),
+    para_que = c(
+      "En un diseño de medidas repetidas con grupos (tratamientos, regiones) interesa saber qué variables separan a los grupos, si esa separación tiene una estructura común en todas las ocasiones y cómo cambia cada grupo con el tiempo.",
+      "El STATIS DUAL Canónico tiene la estructura del STATIS-ACT dual (Lavit, 1988): compara las ocasiones por la covariación <b>entre</b> grupos de las variables, \\(R_k = \\bar X_k^{\\top} D \\bar X_k\\), medida con la métrica de la covarianza común <b>dentro</b> de los grupos. Busca las combinaciones de variables que maximizan la dispersión entre grupos relativa a la de dentro, comunes a todas las ocasiones.",
+      "Su aporte es un <b>biplot</b> sobre ese sistema común: las variables compromiso como flechas y la trayectoria de la media de cada grupo a lo largo de las ocasiones."),
+    entrada = c(
+      "Una hoja en formato largo: una fila por individuo y ocasión, una columna de ocasión y una columna con el grupo de cada individuo (definido antes del análisis).",
+      "Las <b>mismas variables</b> en todas las ocasiones. Los individuos pueden cambiar, pero cada grupo debe tener el mismo número de individuos en todas (la métrica \\(D\\) es común).",
+      "Se supone que la covarianza dentro de los grupos es homogénea entre ocasiones: por eso se estima una sola, \\(S\\), con la media o con el consenso STATIS-ACT."),
+    no_usar = c(
+      "Sin grupos a priori: usa STATIS DUAL.",
+      "Con variables distintas en cada ocasión o con bloques de variables: usa STATIS Canónico.",
+      "Con variables redundantes (por ejemplo, rendimiento = producción / superficie sin logaritmos) o constantes dentro de los grupos: \\(S\\) no se puede invertir o queda mal condicionada.",
+      "Si las ocasiones vienen de fuentes no comparables, las trayectorias no muestran un cambio real: muestran la diferencia entre fuentes."),
+    calculos = c(
+      "<b>1. Estudio de cada ocasión.</b> Con la tabla centrada \\(X_k\\), las medias de los grupos \\(\\bar X_k\\) (\\(G \\times J\\)), \\(D = \\mathrm{diag}(I_1, \\dots, I_G)\\) y \\(S_k = \\frac{X_k^{\\top}X_k - \\bar X_k^{\\top} D \\bar X_k}{I - G}\\), el objeto es \\(R_k = \\bar X_k^{\\top} D \\bar X_k\\) y la métrica de los grupos es \\(M_f = S^{-1}\\), con \\(S = \\frac{1}{K}\\sum_k S_k\\) o el consenso STATIS-ACT de las \\(S_k\\) (producto \\(\\mathrm{tr}(S_k S_{k'})\\); en la app sus pesos suman 1).",
+      "<b>2. Interestructura.</b> \\(\\langle R_k | R_{k'} \\rangle = \\mathrm{tr}(M_f R_k M_f R_{k'})\\); con los objetos normalizados es el RV (ec. 1). \\(S^R = L \\Gamma L^{\\top}\\) y \\(E = L\\,\\Gamma^{1/2}\\).",
+      "<b>3. Compromiso.</b> \\(R_c = \\sum_k \\alpha_k R_k\\), \\(\\alpha_k = \\frac{1}{\\sqrt{\\gamma_1}} \\left(\\sum_\\tau \\sqrt{s_{\\tau\\tau}}\\right) l_{k1}\\) (ec. 2-3). De \\(M_f^{1/2} R_c M_f^{1/2} = Q \\Lambda Q^{\\top}\\) (ec. 4) salen las variables compromiso \\(B^c = M_f^{-1/2} Q \\Lambda^{1/2}\\) (ec. 6) y los coeficientes canónicos \\(M_f^{1/2} Q\\). Hay hasta \\(\\min(J, K(G-1))\\) ejes, no solo \\(G - 1\\).",
+      "<b>4. Biplot.</b> Con \\(\\tilde X = [\\sqrt{\\alpha_k} D^{1/2} \\bar X_k]\\) apiladas, \\(R_c = \\tilde X^{\\top} \\tilde X\\) (ec. 9) y \\(\\bar X_k = A_k (B^c)^{\\top}\\) (ec. 10), con \\(A_k = \\bar X_k M_f^{1/2} Q \\Lambda^{-1/2}\\): las medias de los grupos en la ocasión \\(k\\). Con objetos normalizados, \\(\\bar X_k\\) se divide por \\(\\lVert R_k \\rVert^{1/2}\\).",
+      "<b>5. Trayectorias clásicas de las variables</b> (ec. 7): \\(R_k M_f V \\Lambda^{-1/2}\\), con \\(V = M_f^{-1/2} Q\\). En la app se multiplican por \\(\\sum \\alpha\\) para que \\(B^c\\) sea su baricentro con pesos \\(\\alpha / \\sum \\alpha\\). El artículo advierte que suelen tener baja calidad.",
+      "<b>6. Calidades</b> (tablas 3 a 5 del artículo): cos² de cada variable compromiso, de la media de cada grupo en cada ocasión y de la trayectoria completa de cada grupo; la parte de cada ocasión que recoge el plano y la global, \\(\\sum_{s \\le 2} \\lambda_s / \\sum_s \\lambda_s\\)."),
+    lectura = c(
+      "<b>Interestructura</b>: ocasiones con flechas largas y juntas comparten la misma estructura de covariación entre los grupos; los pesos dicen cuánto aporta cada ocasión al compromiso.",
+      "<b>Variables compromiso</b>: las flechas largas son las variables que más separan a los grupos en el conjunto de las ocasiones; el ángulo entre dos flechas indica si separan en el mismo sentido.",
+      "<b>Biplot</b>: la proyección de la media de un grupo en una ocasión sobre la flecha de una variable aproxima su valor. Una trayectoria que avanza en la dirección de una variable indica que esa variable explica el cambio del grupo; una trayectoria corta, que apenas cambió.",
+      "Las medias se dibujan multiplicadas por una constante (se indica en el subtítulo) para verlas a la escala de las variables; la lectura no cambia.",
+      "El signo de los ejes es arbitrario: voltear el gráfico no cambia ninguna conclusión."),
+    donde = c(
+      "<code>R/calculo_statis_dual_canonico.R</code>: <code>motor_statis_dual_canonico()</code>, <code>statis_dual_canonico()</code>, las calidades, la lectura guiada y <code>grafico_biplot_dual_canonico()</code>.",
+      "<code>R/mod_statis_dual_canonico.R</code>: la pantalla y la Sintaxis R.",
+      "Base de ejemplo aportada por Marlon: cacao en las mismas 19 provincias de Ecuador en 2023 y 2024, con las regiones como grupos. Las fuentes de los dos años no están homologadas: sirve para aprender el método, no para concluir sobre la evolución de la producción.",
+      "Comprobado en <code>tests/testthat/test-statis-dual-canonico.R</code>: con ocasiones iguales es el análisis canónico de poblaciones (como <code>MASS::lda</code>); se cumplen las ecuaciones 7, 9 y 10; la escala de las variables no cambia la parte canónica; y en la base de cacao coincide con el script de Marlon (RV, inercias y variables compromiso)."),
+    referencias = list(
+      modulo = c(REF$vallejo2008),
+      original = c(REF$vallejo2007, REF$lavit1988, REF$escoufier1973, REF$gabriel1995, REF$rfd2024, REF$mag2025))),
 
   # ---------------------------------------------------- DUAL Neutrosófico ----
   statis_dual_neutro = list(

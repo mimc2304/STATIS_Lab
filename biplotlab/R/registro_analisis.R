@@ -39,8 +39,7 @@ registro_analisis <- function() {
     analisis_statis_neutro(),
     analisis_statis_dual_neutro(),
     analisis_statis_canonico(),                                            # Marlon
-    proximamente("statis_dual_canonico", "DUAL Canónico", "table-columns",
-                 "STATIS DUAL canónico", "K-tablas", subgrupo = "K tablas"),
+    analisis_statis_dual_canonico(),                                       # Marlon
     analisis_metabiplot(),                                                 # Jhanelly
     # Se ve como un Biplot y como un método de tres vías: va en las dos pestañas
     analisis_hj_dinamico(),   # Jhanelly

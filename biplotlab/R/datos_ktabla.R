@@ -21,6 +21,9 @@
 #' - `"cacao"`: cacao de pequeños productores en Ecuador, 2023: 19 provincias en
 #'   3 regiones (RFD y Rabo Foundation, 2024, con datos de INEC-ESPAC). Aportada
 #'   por Marlon. STATIS Canónico con bloques de variables.
+#' - `"cacao_panel"`: las mismas 19 provincias en 2023 y 2024, con superficie
+#'   cosechada, producción y rendimiento (2023: RFD y Rabo Foundation, 2024;
+#'   2024: MAG/SIPA). Aportada por Marlon. STATIS DUAL Canónico.
 #' - `"neutro_statis"`, `"neutro_electricidad"`: fitoplancton de Riaño (7 niveles ×
 #'   10 fechas) y electricidad de España (11 comunidades × 5 años), con las ternas
 #'   T, I y F construidas a partir de los datos reales. STATIS y DUAL Neutrosóficos.
@@ -79,6 +82,13 @@ ejemplo_statis <- function(nombre = BASES_KTABLA) {
       if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "cacao_ecuador_2023.csv")
       datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
       rownames(datos) <- datos$Provincia
+      datos
+    },
+    cacao_panel = {
+      ruta <- system.file("extdata", "cacao_panel_2023_2024.csv", package = "biplotlab")
+      if (!nzchar(ruta)) ruta <- file.path("inst", "extdata", "cacao_panel_2023_2024.csv")
+      datos <- utils::read.csv(ruta, stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8")
+      rownames(datos) <- paste(datos$Provincia, datos$Anio, sep = "_")
       datos
     },
     # Bases REALES para los métodos neutrosóficos. Las dos primeras son medidas: sus ternas
@@ -167,6 +177,12 @@ BLOQUES_EJEMPLO <- list(
                    Aprovechamiento = c("ln_Superficie_cosechada", "Fraccion_cosechada"),
                    Resultados = c("ln_Produccion", "Rendimiento_t_ha")),
     preparacion_x = "parcial", preparacion_y = "parcial", nominales = c("Provincia", "Region")),
+  # STATIS DUAL Canónico (Marlon): las regiones son los grupos y los años, las ocasiones.
+  # Las cantidades van en log(1 + x) y el rendimiento en su escala, como en su script
+  cacao_panel = list(
+    x = c("ln_Superficie_cosechada", "ln_Produccion", "Rendimiento_t_ha"), y = character(),
+    ocasion = "Anio", individuo = "Provincia", grupo = "Region", nombre_x = "Indicadores", nombre_y = "Y",
+    preparacion_x = "global", preparacion_y = "global", nominales = c("Anio", "Provincia", "Region")),
   # Bases REALES de los métodos neutrosóficos. Los módulos neutrosóficos leen de aquí la
   # ocasión, los individuos, el formato, los pesos de la puntuación S = wT·T + wI·(1-I) + wF·(1-F)
   # (los del artículo: 0,50 / 0,30 / 0,20) y la preparación. «x» lista las columnas _T solo
@@ -193,7 +209,7 @@ BLOQUES_EJEMPLO <- list(
 # Todas las bases que lee ejemplo_statis(). Doubs y Banco Mundial siguen disponibles
 # para las pruebas y la Sintaxis R, pero no se ofrecen en el menú: en Doubs el eje 1
 # absorbe el 88 % y en Banco Mundial hay solo 7 países y el test no es significativo
-BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao",
+BASES_KTABLA <- c("doubs", "banco_mundial", "meau", "meau_sitios", "frutas", "prodelec", "cacao", "cacao_panel",
                   "neutro_statis", "neutro_electricidad", "neutro_victimizacion")
 
 # Bases de ejemplo que ofrece el panel Datos (etiqueta = nombre en ejemplo_statis())
@@ -203,6 +219,7 @@ EJEMPLOS_STATIS <- c(
   "Arroyo Meaudret por estaciones: 4 estaciones × 6 sitios (CoSTATIS)" = "meau",
   "Energía eléctrica en España: 11 comunidades × 5 años (HJ Dinámico y Meta-Biplot)" = "prodelec",
   "Cacao en Ecuador 2023: 19 provincias en 3 regiones (STATIS Canónico)" = "cacao",
+  "Cacao en Ecuador 2023-2024: 19 provincias en 3 regiones (STATIS DUAL Canónico)" = "cacao_panel",
   "Fitoplancton de Riaño: 7 profundidades × 10 fechas (STATIS Neutrosófico)" = "neutro_statis",
   "Electricidad en España: 11 comunidades × 5 años (STATIS Neutrosófico y DUAL Neutrosófico)" = "neutro_electricidad",
   "Victimización INEC: 3 preguntas por provincia, 117.737 personas (DUAL Neutrosófico)" = "neutro_victimizacion"

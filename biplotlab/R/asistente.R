@@ -235,7 +235,10 @@ asistente_metodos <- function(df, nominales = character(), ocasion = "", individ
   reglas$statis_canonico <- if (nv < 2) list("No sirve", "Necesita al menos 2 variables numéricas.")
     else if (!length(con_grupos)) list("No sirve", "Necesita una columna de grupos definidos a priori, con varios individuos por grupo.")
     else list("Con condiciones", sprintf("Sirve si %s son grupos a priori y hay varias ocasiones o bloques de variables; cada tabla necesita más individuos que grupos + variables.", paste(utils::head(con_grupos, 2), collapse = " o ")))
-  reglas$statis_dual_canonico <- reglas$statis_dual
+  reglas$statis_dual_canonico <- if (nv < 2) list("No sirve", "Necesita al menos 2 variables numéricas.")
+    else if (!p$hay_ocasion) list("No sirve", "Necesita una columna de ocasión: las mismas variables medidas en varias ocasiones.")
+    else if (!length(con_grupos)) list("No sirve", "Necesita una columna de grupos definidos a priori, con varios individuos por grupo.")
+    else list("Con condiciones", sprintf("Sirve si %s son grupos a priori con el mismo número de individuos en cada ocasión, y hay más individuos que grupos.", paste(utils::head(con_grupos, 2), collapse = " o ")))
   reglas$statis_dual_neutro <- if (!p$hay_ocasion) list("No sirve", "Necesita una columna de ocasión.")
     else if (length(p$niveles) < 2) list("No sirve", "Necesita al menos 2 ocasiones.")
     else if (any(p$por_ocasion < 3)) list("No sirve", "Cada ocasión necesita al menos 3 filas.")

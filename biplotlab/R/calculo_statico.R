@@ -97,10 +97,12 @@ lectura_interestructura <- function(inter, que) {
   c(
     sprintf("Interestructura de %s: el primer eje recoge el %s de la semejanza entre ocasiones.",
             que, pct(inter$inercia[[3]][1])),
-    sprintf("Las ocasiones más parecidas son %s y %s (RV = %s); las más distintas, %s y %s (RV = %s).",
+    if (nrow(RV) == 2) sprintf("Entre %s y %s el RV es %s.", rownames(RV)[1], rownames(RV)[2], num(RV[1, 2], 3))
+    else sprintf("Las ocasiones más parecidas son %s y %s (RV = %s); las más distintas, %s y %s (RV = %s).",
             rownames(RV)[i[1]], colnames(RV)[i[2]], num(max(RV, na.rm = TRUE), 3),
             rownames(RV)[j[1]], colnames(RV)[j[2]], num(min(RV, na.rm = TRUE), 3)),
-    sprintf("%s es la ocasión mejor representada por el compromiso (cos² = %s) y %s la peor (cos² = %s): lo que el compromiso muestra vale sobre todo para las ocasiones con cos² alto.",
+    if (diff(range(oc$`cos²`)) < 1e-9) sprintf("El compromiso representa igual de bien a todas las ocasiones (cos² = %s).", num(oc$`cos²`[1], 3))
+    else sprintf("%s es la ocasión mejor representada por el compromiso (cos² = %s) y %s la peor (cos² = %s): lo que el compromiso muestra vale sobre todo para las ocasiones con cos² alto.",
             mejor, num(max(oc$`cos²`), 3), peor, num(min(oc$`cos²`), 3)),
     sprintf("Pesos en el compromiso (suma 1): %s.",
             paste(sprintf("%s %s", oc$Ocasión, num(oc$`Peso (suma 1)`, 3)), collapse = ", ")))
